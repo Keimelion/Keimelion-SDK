@@ -713,6 +713,30 @@ describe('user requests', () => {
   it('accepts a null username to clear it', () => {
     expect(schemas.usersUpdateProfileRequestSchema.parse({ username: null }).username).toBeNull()
   })
+
+  it('accepts a partial emailPreferences patch', () => {
+    const parsed = schemas.usersUpdateProfileRequestSchema.parse({
+      emailPreferences: { giftReserved: true },
+    })
+
+    expect(parsed.emailPreferences).toEqual({ giftReserved: true })
+  })
+
+  it('rejects a non-boolean email preference', () => {
+    const result = schemas.usersUpdateProfileRequestSchema.safeParse({
+      emailPreferences: { news: 'yes' },
+    })
+
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.path).toEqual(['emailPreferences', 'news'])
+  })
+
+  it('rejects an unsupported locale', () => {
+    const result = schemas.usersUpdateProfileRequestSchema.safeParse({ locale: 'de' })
+
+    expect(result.success).toBe(false)
+    expect(result.error?.issues[0]?.path).toEqual(['locale'])
+  })
 })
 
 describe('feedback requests', () => {
