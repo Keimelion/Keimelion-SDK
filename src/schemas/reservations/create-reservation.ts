@@ -32,7 +32,7 @@ export const reservationsCreateRequestSchema = z
       .transform((value) => value ?? null),
   })
   .refine((body) => body.reserverEmail === null || body.reserverName !== null, {
-    message: RESERVER_EMAIL_REQUIRES_NAME_MESSAGE,
+    error: RESERVER_EMAIL_REQUIRES_NAME_MESSAGE,
     path: ['reserverEmail'],
   })
 

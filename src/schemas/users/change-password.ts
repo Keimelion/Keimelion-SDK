@@ -7,7 +7,7 @@ export const usersChangePasswordRequestSchema = z
     newPassword: passwordSchema,
   })
   .refine((data) => data.currentPassword !== data.newPassword, {
-    message: 'New password must differ from current password',
+    error: 'New password must differ from current password',
     path: ['newPassword'],
   })
 
