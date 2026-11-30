@@ -35,10 +35,10 @@ export type ListOccasionTypeIdParsed = z.output<typeof listOccasionTypeIdSchema>
 
 export const listEventDateSchema = isoDateSchema
   .refine((value) => value >= MIN_LIST_EVENT_DATE, {
-    message: `eventDate must be on or after ${MIN_LIST_EVENT_DATE}`,
+    error: `eventDate must be on or after ${MIN_LIST_EVENT_DATE}`,
   })
   .refine((value) => value <= MAX_LIST_EVENT_DATE, {
-    message: `eventDate must be on or before ${MAX_LIST_EVENT_DATE}`,
+    error: `eventDate must be on or before ${MAX_LIST_EVENT_DATE}`,
   })
   .nullable()
 

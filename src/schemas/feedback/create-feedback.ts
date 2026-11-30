@@ -12,7 +12,7 @@ function serializedByteLength(value: Record<string, unknown>): number {
 const feedbackContextSchema = z
   .record(z.string(), z.unknown())
   .refine((value) => serializedByteLength(value) <= MAX_FEEDBACK_CONTEXT_BYTES, {
-    message: `Context must not exceed ${String(MAX_FEEDBACK_CONTEXT_BYTES)} bytes when serialized`,
+    error: `Context must not exceed ${String(MAX_FEEDBACK_CONTEXT_BYTES)} bytes when serialized`,
   })
 
 export const feedbackCreateRequestSchema = z.strictObject({
