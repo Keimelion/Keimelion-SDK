@@ -55,6 +55,8 @@ export function buildUserDetailWire(): UserDetailInput {
     isCgvAccepted: true,
     cgvAcceptedAt: CREATED_AT_ISO,
     isMarketingOptedIn: false,
+    emailPreferences: { news: false, giftReserved: false },
+    locale: 'fr',
     defaultCurrency: 'EUR',
     emailVerifiedAt: CREATED_AT_ISO,
     emailVerificationDeadlineAt: null,

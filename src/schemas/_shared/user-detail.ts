@@ -1,7 +1,9 @@
 import { z } from 'zod'
 import { AUTH_PROVIDER_VALUES } from '../../enums/auth-provider.js'
+import { LOCALES } from '../../enums/locale.js'
 import { USER_ROLE_VALUES } from '../../enums/user-role.js'
 import { supportedCurrencyEnum } from './currency.js'
+import { emailPreferencesSchema } from './email-preferences.js'
 import { isoDateTimeSchema } from './timestamp.js'
 import { imageDetailSchema } from './image-detail.js'
 
@@ -15,7 +17,11 @@ export const userDetailSchema = z.object({
   avatar: imageDetailSchema.nullable(),
   isCgvAccepted: z.boolean(),
   cgvAcceptedAt: isoDateTimeSchema.nullable(),
+  // Same value as emailPreferences.news, kept for existing clients
   isMarketingOptedIn: z.boolean(),
+  emailPreferences: emailPreferencesSchema,
+  // Account language: the language of the emails sent to this user outside of a request
+  locale: z.enum(LOCALES),
   defaultCurrency: supportedCurrencyEnum,
   emailVerifiedAt: isoDateTimeSchema.nullable(),
   // Computed, never stored: createdAt + the API grace period while the email is not verified,
