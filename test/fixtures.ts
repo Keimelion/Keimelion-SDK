@@ -160,6 +160,7 @@ export function buildListDetailWire(): ListDetailInput {
     slug: 'birthday-abc',
     description: null,
     listStatus: 'active',
+    visibility: 'private',
     occasionTypeId: null,
     eventDate: null,
     owner: buildListMemberWire(),

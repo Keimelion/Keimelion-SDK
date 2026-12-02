@@ -5,4 +5,6 @@ export const ListsPaths = {
   UPDATE: '/v1/lists/:id',
   DELETE: '/v1/lists/:id',
   ADD_ITEM: '/v1/lists/:id/items',
+  GET_ITEMS: '/v1/lists/:id/items',
+  REORDER_ITEMS: '/v1/lists/:id/items/order',
 } as const

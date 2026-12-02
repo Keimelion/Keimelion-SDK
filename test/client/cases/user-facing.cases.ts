@@ -8,6 +8,7 @@ import { itemsListResponseSchema } from '../../../src/schemas/items/list-items.j
 import { listItemsUpdateResponseSchema } from '../../../src/schemas/list-items/update-list-item.js'
 import { listsAddItemResponseSchema } from '../../../src/schemas/lists/add-item.js'
 import { listsCreateResponseSchema } from '../../../src/schemas/lists/create-list.js'
+import { listsGetItemsResponseSchema } from '../../../src/schemas/lists/get-items.js'
 import { listsGetResponseSchema } from '../../../src/schemas/lists/get-list.js'
 import { listsListResponseSchema } from '../../../src/schemas/lists/list-lists.js'
 import { listsUpdateResponseSchema } from '../../../src/schemas/lists/update-list.js'
@@ -63,6 +64,8 @@ const publicItem = {
   updatedAt: UPDATED_AT_ISO,
 }
 
+const publicListItem = { ...buildListItemDetailWire(), name: 'Headphones', item: publicItem }
+
 const publicList = {
   id: ID,
   title: 'Birthday',
@@ -73,7 +76,7 @@ const publicList = {
   eventDate: '2026-12-25',
   owner: { id: ID, username: 'jane', avatar: null },
   tags: [buildTagSummaryWire()],
-  items: [{ ...buildListItemDetailWire(), name: 'Headphones', item: publicItem }],
+  items: [publicListItem],
   createdAt: CREATED_AT_ISO,
   updatedAt: UPDATED_AT_ISO,
 }
@@ -130,6 +133,22 @@ export const USER_FACING_CASES: EndpointCase[] = [
     schema: listsAddItemResponseSchema,
     status: 201,
     body: { itemId: ID },
+  },
+  {
+    id: 'GET /v1/lists/:id/items',
+    call: (client) => client.lists.getItems(ID),
+    wire: {
+      items: [{ ...publicListItem, addedBy: { id: ID, username: 'jane', avatar: null } }],
+    },
+    schema: listsGetItemsResponseSchema,
+  },
+  {
+    id: 'PUT /v1/lists/:id/items/order',
+    call: (client) => client.lists.reorderItems(ID, { listItemIds: [ID] }),
+    wire: undefined,
+    schema: noContentResponseSchema,
+    status: 204,
+    body: { listItemIds: [ID] },
   },
   {
     id: 'POST /v1/lists/:id/collaborators/invites',
