@@ -3,6 +3,11 @@ export const DUPLICATE_SHOP_IN_SOURCES_MESSAGE =
 
 export const LIST_ITEM_ALREADY_EXISTS_MESSAGE = 'This item is already in the list.'
 
+export const LIST_ITEMS_ORDER_MISMATCH_MESSAGE =
+  'listItemIds must contain every item of the list exactly once. Reload the list and retry.'
+
+export const LIST_ITEM_IDS_DUPLICATE_MESSAGE = 'listItemIds must not contain the same id twice'
+
 export const ADD_ITEM_TARGET_MESSAGE =
   'Send either an itemId or a product with a name, with valid field types.'
 

@@ -3,6 +3,7 @@ import type { z } from 'zod'
 import { ITEM_CONTRIBUTION_ACTION_VALUES } from '../../src/enums/item-contribution-action.js'
 import { ITEM_STATUS_VALUES } from '../../src/enums/item-status.js'
 import { LIST_STATUS_VALUES } from '../../src/enums/list-status.js'
+import { LIST_VISIBILITY_VALUES } from '../../src/enums/list-visibility.js'
 import * as schemas from '../../src/schemas/index.js'
 import {
   CREATED_AT_ISO,
@@ -401,6 +402,74 @@ describe('list requests', () => {
     const body = { itemId: ID, quantityDesired: schemas.MAX_QUANTITY_DESIRED + 1 }
 
     expect(schemas.listsAddItemRequestSchema.safeParse(body).success).toBe(false)
+  })
+})
+
+describe('list editor contract', () => {
+  const OTHER_ITEM_ID = '44444444-4444-4444-8444-444444444444'
+
+  it('exposes a public or private visibility on list responses', () => {
+    expect(LIST_VISIBILITY_VALUES).toEqual(['public', 'private'])
+    expect(schemas.listDetailSchema.parse(buildListDetailWire()).visibility).toBe('private')
+    expect(
+      schemas.listDetailSchema.safeParse({ ...buildListDetailWire(), visibility: 'unlisted' })
+        .success,
+    ).toBe(false)
+  })
+
+  it('never lets visibility be set through the list update body yet', () => {
+    expect(schemas.listsUpdateRequestSchema.safeParse({ visibility: 'public' }).success).toBe(false)
+  })
+
+  it('accepts a null addedBy on contributor list items', () => {
+    const addedBy = schemas.contributorListItemDetailSchema.shape.addedBy
+
+    expect(addedBy.parse(null)).toBeNull()
+    expect(addedBy.parse({ id: ID, username: null, avatar: null })).toEqual({
+      id: ID,
+      username: null,
+      avatar: null,
+    })
+  })
+
+  it('accepts an ordered set of list item ids', () => {
+    expect(
+      schemas.listsReorderItemsRequestSchema.parse({ listItemIds: [ID, OTHER_ITEM_ID] }),
+    ).toEqual({ listItemIds: [ID, OTHER_ITEM_ID] })
+  })
+
+  it('lowercases the ids so they compare with the stored ones', () => {
+    expect(
+      schemas.listsReorderItemsRequestSchema.parse({ listItemIds: [OTHER_ITEM_ID.toUpperCase()] }),
+    ).toEqual({ listItemIds: [OTHER_ITEM_ID] })
+  })
+
+  it('rejects duplicate ids with a dedicated message, whatever their case', () => {
+    const result = schemas.listsReorderItemsRequestSchema.safeParse({
+      listItemIds: [OTHER_ITEM_ID, OTHER_ITEM_ID.toUpperCase()],
+    })
+
+    expect(result.error?.issues[0]?.message).toBe(schemas.LIST_ITEM_IDS_DUPLICATE_MESSAGE)
+  })
+
+  it.each([
+    { listItemIds: [] },
+    { listItemIds: ['not-a-uuid'] },
+    { listItemIds: [ID], extra: true },
+    {},
+  ])('rejects the reorder body %j', (body) => {
+    expect(schemas.listsReorderItemsRequestSchema.safeParse(body).success).toBe(false)
+  })
+
+  it('bounds the number of reordered ids', () => {
+    const listItemIds = Array.from(
+      { length: schemas.MAX_REORDER_LIST_ITEMS + 1 },
+      (_, index) => `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+    )
+
+    const result = schemas.listsReorderItemsRequestSchema.safeParse({ listItemIds })
+
+    expect(result.error?.issues[0]?.message).toContain(String(schemas.MAX_REORDER_LIST_ITEMS))
   })
 })
 

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { LIST_STATUS_VALUES } from '../../enums/list-status.js'
+import { LIST_VISIBILITY_VALUES } from '../../enums/list-visibility.js'
 import { collaboratorSummarySchema, listMemberSummarySchema } from './list-member.js'
 import { tagSummarySchema } from './tag-summary.js'
 import { isoDateSchema, isoDateTimeSchema } from './timestamp.js'
@@ -10,6 +11,7 @@ export const listDetailSchema = z.object({
   slug: z.string(),
   description: z.string().nullable(),
   listStatus: z.enum(LIST_STATUS_VALUES),
+  visibility: z.enum(LIST_VISIBILITY_VALUES),
   occasionTypeId: z.guid().nullable(),
   eventDate: isoDateSchema.nullable(),
   owner: listMemberSummarySchema.nullable(),

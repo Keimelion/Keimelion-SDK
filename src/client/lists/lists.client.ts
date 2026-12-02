@@ -11,6 +11,8 @@ import type {
   ListsCreateRequestInput,
   ListsCreateResponseParsed,
 } from '../../schemas/lists/create-list.js'
+import { listsGetItemsResponseSchema } from '../../schemas/lists/get-items.js'
+import type { ListsGetItemsResponseParsed } from '../../schemas/lists/get-items.js'
 import { listsGetResponseSchema } from '../../schemas/lists/get-list.js'
 import type { ListsGetResponseParsed } from '../../schemas/lists/get-list.js'
 import { listsListResponseSchema } from '../../schemas/lists/list-lists.js'
@@ -18,6 +20,7 @@ import type {
   ListsListQueryInput,
   ListsListResponseParsed,
 } from '../../schemas/lists/list-lists.js'
+import type { ListsReorderItemsRequestInput } from '../../schemas/lists/reorder-items.js'
 import { listsUpdateResponseSchema } from '../../schemas/lists/update-list.js'
 import type {
   ListsUpdateRequestInput,
@@ -36,6 +39,8 @@ export interface ListsClient {
     id: string,
     input: ListsAddItemRequestInput | FormData,
   ): Promise<ListsAddItemResponseParsed>
+  getItems(id: string): Promise<ListsGetItemsResponseParsed>
+  reorderItems(id: string, input: ListsReorderItemsRequestInput): Promise<NoContentResponseParsed>
 }
 
 export function createListsClient(http: HttpClient): ListsClient {
@@ -83,6 +88,21 @@ export function createListsClient(http: HttpClient): ListsClient {
         pathParams: { id },
         body: input,
         responseSchema: listsAddItemResponseSchema,
+      }),
+    getItems: (id) =>
+      http.request({
+        method: HttpMethod.GET,
+        path: ListsPaths.GET_ITEMS,
+        pathParams: { id },
+        responseSchema: listsGetItemsResponseSchema,
+      }),
+    reorderItems: (id, input) =>
+      http.request({
+        method: HttpMethod.PUT,
+        path: ListsPaths.REORDER_ITEMS,
+        pathParams: { id },
+        body: input,
+        responseSchema: noContentResponseSchema,
       }),
   }
 }
