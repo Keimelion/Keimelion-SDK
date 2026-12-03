@@ -135,6 +135,17 @@ export const USER_FACING_CASES: EndpointCase[] = [
     body: { itemId: ID },
   },
   {
+    id: 'POST /v1/lists/:id/items/from-url',
+    call: (client) =>
+      client.lists.addItemFromUrl(ID, { sourceUrl: 'https://shop.example.com/p/1' }),
+    wire: {
+      listItem: { ...buildListItemDetailWire(), item: buildItemDetailWire(), source: null },
+    },
+    schema: listsAddItemResponseSchema,
+    status: 201,
+    body: { sourceUrl: 'https://shop.example.com/p/1' },
+  },
+  {
     id: 'GET /v1/lists/:id/items',
     call: (client) => client.lists.getItems(ID),
     wire: {
