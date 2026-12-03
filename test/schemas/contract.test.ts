@@ -473,6 +473,39 @@ describe('list editor contract', () => {
   })
 })
 
+describe('add item from url request', () => {
+  const SOURCE_URL = 'https://shop.example.com/p/1'
+
+  it('accepts an https source URL', () => {
+    expect(schemas.listsAddItemFromUrlRequestSchema.parse({ sourceUrl: SOURCE_URL })).toEqual({
+      sourceUrl: SOURCE_URL,
+    })
+  })
+
+  it.each([
+    'not a url',
+    'http://shop.example.com/p/1',
+    'ftp://shop.example.com/p/1',
+    'javascript:alert(1)',
+    'data:text/html,hi',
+  ])('rejects %s', (sourceUrl) => {
+    expect(schemas.listsAddItemFromUrlRequestSchema.safeParse({ sourceUrl }).success).toBe(false)
+  })
+
+  it('rejects a missing URL, an overlong URL and unknown keys', () => {
+    const overlong = `https://shop.example.com/${'a'.repeat(schemas.MAX_SOURCE_URL_LENGTH)}`
+
+    expect(schemas.listsAddItemFromUrlRequestSchema.safeParse({}).success).toBe(false)
+    expect(
+      schemas.listsAddItemFromUrlRequestSchema.safeParse({ sourceUrl: overlong }).success,
+    ).toBe(false)
+    expect(
+      schemas.listsAddItemFromUrlRequestSchema.safeParse({ sourceUrl: SOURCE_URL, name: 'x' })
+        .success,
+    ).toBe(false)
+  })
+})
+
 describe('collaborator requests', () => {
   it('lowercases the invited email', () => {
     expect(
