@@ -8,6 +8,9 @@ export const LIST_ITEMS_ORDER_MISMATCH_MESSAGE =
 
 export const LIST_ITEM_IDS_DUPLICATE_MESSAGE = 'listItemIds must not contain the same id twice'
 
+export const IMAGE_URL_WITH_IMAGE_FILE_MESSAGE =
+  'Send either an image file or an imageUrl, not both.'
+
 export const ADD_ITEM_TARGET_MESSAGE =
   'Send either an itemId or a product with a name, with valid field types.'
 
