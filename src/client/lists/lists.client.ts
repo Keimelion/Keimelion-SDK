@@ -6,7 +6,11 @@ import type {
   ListsAddItemRequestInput,
   ListsAddItemResponseParsed,
 } from '../../schemas/lists/add-item.js'
-import type { ListsAddItemFromUrlRequestInput } from '../../schemas/lists/add-item-from-url.js'
+import { listsAddItemFromUrlResponseSchema } from '../../schemas/lists/add-item-from-url.js'
+import type {
+  ListsAddItemFromUrlRequestInput,
+  ListsAddItemFromUrlResponseParsed,
+} from '../../schemas/lists/add-item-from-url.js'
 import { listsCreateResponseSchema } from '../../schemas/lists/create-list.js'
 import type {
   ListsCreateRequestInput,
@@ -40,10 +44,10 @@ export interface ListsClient {
     id: string,
     input: ListsAddItemRequestInput | FormData,
   ): Promise<ListsAddItemResponseParsed>
-  addItemFromUrl(
+  previewItemFromUrl(
     id: string,
     input: ListsAddItemFromUrlRequestInput,
-  ): Promise<ListsAddItemResponseParsed>
+  ): Promise<ListsAddItemFromUrlResponseParsed>
   getItems(id: string): Promise<ListsGetItemsResponseParsed>
   reorderItems(id: string, input: ListsReorderItemsRequestInput): Promise<NoContentResponseParsed>
 }
@@ -94,13 +98,13 @@ export function createListsClient(http: HttpClient): ListsClient {
         body: input,
         responseSchema: listsAddItemResponseSchema,
       }),
-    addItemFromUrl: (id, input) =>
+    previewItemFromUrl: (id, input) =>
       http.request({
         method: HttpMethod.POST,
         path: ListsPaths.ADD_ITEM_FROM_URL,
         pathParams: { id },
         body: input,
-        responseSchema: listsAddItemResponseSchema,
+        responseSchema: listsAddItemFromUrlResponseSchema,
       }),
     getItems: (id) =>
       http.request({

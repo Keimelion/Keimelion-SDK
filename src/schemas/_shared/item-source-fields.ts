@@ -9,6 +9,11 @@ const PRICE_REGEX = /^\d{1,8}(\.\d{1,2})?$/
 
 export const itemSourceUrlSchema = httpsUrlSchema('sourceUrl', MAX_SOURCE_URL_LENGTH)
 
+export const itemImageUrlSchema = httpsUrlSchema('imageUrl', MAX_SOURCE_URL_LENGTH)
+
+export type ItemImageUrlInput = z.input<typeof itemImageUrlSchema>
+export type ItemImageUrlParsed = z.output<typeof itemImageUrlSchema>
+
 export type ItemSourceUrlInput = z.input<typeof itemSourceUrlSchema>
 export type ItemSourceUrlParsed = z.output<typeof itemSourceUrlSchema>
 
