@@ -7,6 +7,7 @@ import { itemsGetResponseSchema } from '../../../src/schemas/items/get-item.js'
 import { itemsListResponseSchema } from '../../../src/schemas/items/list-items.js'
 import { listItemsUpdateResponseSchema } from '../../../src/schemas/list-items/update-list-item.js'
 import { listsAddItemResponseSchema } from '../../../src/schemas/lists/add-item.js'
+import { listsAddItemFromUrlResponseSchema } from '../../../src/schemas/lists/add-item-from-url.js'
 import { listsCreateResponseSchema } from '../../../src/schemas/lists/create-list.js'
 import { listsGetItemsResponseSchema } from '../../../src/schemas/lists/get-items.js'
 import { listsGetResponseSchema } from '../../../src/schemas/lists/get-list.js'
@@ -137,12 +138,18 @@ export const USER_FACING_CASES: EndpointCase[] = [
   {
     id: 'POST /v1/lists/:id/items/from-url',
     call: (client) =>
-      client.lists.addItemFromUrl(ID, { sourceUrl: 'https://shop.example.com/p/1' }),
+      client.lists.previewItemFromUrl(ID, { sourceUrl: 'https://shop.example.com/p/1' }),
     wire: {
-      listItem: { ...buildListItemDetailWire(), item: buildItemDetailWire(), source: null },
+      draft: {
+        name: 'Linen apron',
+        sourceUrl: 'https://shop.example.com/p/1',
+        price: '29.90',
+        currency: 'EUR',
+        imageUrl: 'https://cdn.shop.example.com/apron.jpg',
+      },
     },
-    schema: listsAddItemResponseSchema,
-    status: 201,
+    schema: listsAddItemFromUrlResponseSchema,
+    status: 200,
     body: { sourceUrl: 'https://shop.example.com/p/1' },
   },
   {

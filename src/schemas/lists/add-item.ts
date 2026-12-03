@@ -9,6 +9,7 @@ import {
 } from '../_shared/item-fields.js'
 import {
   DEFAULT_SOURCE_CURRENCY,
+  itemImageUrlSchema,
   itemSourcePriceSchema,
   itemSourceUrlSchema,
 } from '../_shared/item-source-fields.js'
@@ -40,13 +41,16 @@ export const listsAddItemByIdRequestSchema = z.strictObject({
 export type ListsAddItemByIdRequestInput = z.input<typeof listsAddItemByIdRequestSchema>
 export type ListsAddItemByIdRequestParsed = z.output<typeof listsAddItemByIdRequestSchema>
 
-// JSON contract. The same fields can be sent as multipart/form-data with an `image` file.
+// JSON contract. The same fields can be sent as multipart/form-data with an `image` file. imageUrl is a
+// remote image the API downloads and stores like an upload (never stored as a URL); it cannot be sent
+// together with an `image` file, and an image the API cannot fetch or read is dropped.
 export const listsAddProductRequestSchema = z.strictObject({
   name: itemNameSchema,
   description: itemDescriptionSchema.optional(),
   tags: tagNamesSchema.optional(),
   categories: itemCategoryIdsSchema.optional(),
   sourceUrl: itemSourceUrlSchema.optional(),
+  imageUrl: itemImageUrlSchema.optional(),
   gtin: itemGtinSchema.optional(),
   price: itemSourcePriceSchema.optional(),
   currency: supportedCurrencyEnum.default(DEFAULT_SOURCE_CURRENCY),

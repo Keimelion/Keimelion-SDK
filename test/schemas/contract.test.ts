@@ -506,6 +506,31 @@ describe('add item from url request', () => {
   })
 })
 
+describe('add item from url response', () => {
+  const DRAFT = {
+    name: 'Linen apron',
+    sourceUrl: 'https://shop.example.com/p/1',
+    price: '29.90',
+    currency: 'EUR',
+    imageUrl: 'https://cdn.shop.example.com/apron.jpg',
+  }
+
+  it('answers a draft that is a valid add product request as is', () => {
+    const { draft } = schemas.listsAddItemFromUrlResponseSchema.parse({ draft: DRAFT })
+
+    expect(draft).toEqual(DRAFT)
+    expect(schemas.listsAddItemRequestSchema.safeParse(draft).success).toBe(true)
+  })
+
+  it('accepts a minimal draft named after the shop host', () => {
+    const minimal = { name: 'shop.example.com', sourceUrl: DRAFT.sourceUrl, currency: 'EUR' }
+
+    expect(schemas.listsAddItemFromUrlResponseSchema.parse({ draft: minimal }).draft).toEqual(
+      minimal,
+    )
+  })
+})
+
 describe('collaborator requests', () => {
   it('lowercases the invited email', () => {
     expect(
@@ -570,6 +595,23 @@ describe('item requests', () => {
       false,
     )
   })
+
+  it('accepts an https image URL on the add product request', () => {
+    const imageUrl = 'https://cdn.shop.example.com/apron.jpg'
+
+    expect(schemas.listsAddProductRequestSchema.parse({ name: 'a', imageUrl }).imageUrl).toBe(
+      imageUrl,
+    )
+  })
+
+  it.each(['not a url', 'http://cdn.shop.example.com/a.jpg', 'data:image/png;base64,AAAA'])(
+    'rejects the image URL %s',
+    (imageUrl) => {
+      expect(schemas.listsAddProductRequestSchema.safeParse({ name: 'a', imageUrl }).success).toBe(
+        false,
+      )
+    },
+  )
 
   it('accepts clearImage on the admin update only', () => {
     expect(schemas.adminItemsUpdateRequestSchema.safeParse({ clearImage: true }).success).toBe(true)
