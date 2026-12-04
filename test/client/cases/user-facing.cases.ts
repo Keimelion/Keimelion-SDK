@@ -228,11 +228,11 @@ export const USER_FACING_CASES: EndpointCase[] = [
   },
   {
     id: 'GET /v1/items',
-    call: (client) => client.items.list({ limit: 5 }),
+    call: (client) => client.items.list({ limit: 5, query: 'headphones', category: 'audio' }),
     wire: paginated(buildItemWithSourcesWire()),
     schema: itemsListResponseSchema,
     auth: 'none',
-    query: { limit: '5' },
+    query: { limit: '5', query: 'headphones', category: 'audio' },
   },
   {
     id: 'GET /v1/items/:id',
