@@ -11,6 +11,8 @@ export const userDetailSchema = z.object({
   id: z.guid(),
   email: z.string(),
   username: z.string().nullable(),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
   authProvider: z.enum(AUTH_PROVIDER_VALUES),
   role: z.enum(USER_ROLE_VALUES),
   avatarImageId: z.guid().nullable(),
