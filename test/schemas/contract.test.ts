@@ -587,6 +587,43 @@ describe('collaborator requests', () => {
   })
 })
 
+describe('items catalog query', () => {
+  const CATEGORY_ID = 'abcdef12-3456-4789-8abc-def123456789'
+
+  it('trims the search query and treats a blank one as no filter', () => {
+    expect(schemas.itemsListQuerySchema.parse({ query: '  headphones ' }).query).toBe('headphones')
+    expect(schemas.itemsListQuerySchema.parse({ query: '   ' })).toEqual({ page: 1, limit: 20 })
+  })
+
+  it('names the maximum length in the overlong query error', () => {
+    const result = schemas.itemsListQuerySchema.safeParse({
+      query: 'a'.repeat(schemas.MAX_ITEM_SEARCH_QUERY_LENGTH + 1),
+    })
+
+    expect(result.error?.issues[0]?.message).toBe(
+      `query must contain at most ${String(schemas.MAX_ITEM_SEARCH_QUERY_LENGTH)} characters`,
+    )
+  })
+
+  it('accepts a category id, lowercased, or a category slug', () => {
+    expect(
+      schemas.itemsListQuerySchema.parse({ category: CATEGORY_ID.toUpperCase() }).category,
+    ).toBe(CATEGORY_ID)
+    expect(schemas.itemsListQuerySchema.parse({ category: 'audio-hifi' }).category).toBe(
+      'audio-hifi',
+    )
+  })
+
+  it('rejects a category that is neither an id nor a slug', () => {
+    const result = schemas.itemsListQuerySchema.safeParse({ category: 'Not a slug!' })
+
+    expect(result.error?.issues[0]?.message).toBe(
+      'category must be a category id or a category slug',
+    )
+    expect(schemas.itemsListQuerySchema.safeParse({ category: '' }).success).toBe(false)
+  })
+})
+
 describe('item requests', () => {
   it('limits categories to the maximum per item', () => {
     const categories = [ID, OTHER_ID, SOURCE_ID]
