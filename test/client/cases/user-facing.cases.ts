@@ -12,6 +12,7 @@ import { listsCreateResponseSchema } from '../../../src/schemas/lists/create-lis
 import { listsGetItemsResponseSchema } from '../../../src/schemas/lists/get-items.js'
 import { listsGetResponseSchema } from '../../../src/schemas/lists/get-list.js'
 import { listsListResponseSchema } from '../../../src/schemas/lists/list-lists.js'
+import { listsSetVisibilityResponseSchema } from '../../../src/schemas/lists/set-visibility.js'
 import { listsUpdateResponseSchema } from '../../../src/schemas/lists/update-list.js'
 import { occasionTypesListResponseSchema } from '../../../src/schemas/occasion-types/list-occasion-types.js'
 import { waitlistCreateResponseSchema } from '../../../src/schemas/public/create-waitlist-entry.js'
@@ -117,6 +118,13 @@ export const USER_FACING_CASES: EndpointCase[] = [
     wire: { list: buildListDetailWire() },
     schema: listsUpdateResponseSchema,
     body: { title: 'Birthday' },
+  },
+  {
+    id: 'PUT /v1/lists/:id/visibility',
+    call: (client) => client.lists.setVisibility(ID, { visibility: 'public' }),
+    wire: { list: { ...buildListDetailWire(), visibility: 'public' } },
+    schema: listsSetVisibilityResponseSchema,
+    body: { visibility: 'public' },
   },
   {
     id: 'DELETE /v1/lists/:id',

@@ -26,6 +26,11 @@ import type {
   ListsListResponseParsed,
 } from '../../schemas/lists/list-lists.js'
 import type { ListsReorderItemsRequestInput } from '../../schemas/lists/reorder-items.js'
+import { listsSetVisibilityResponseSchema } from '../../schemas/lists/set-visibility.js'
+import type {
+  ListsSetVisibilityRequestInput,
+  ListsSetVisibilityResponseParsed,
+} from '../../schemas/lists/set-visibility.js'
 import { listsUpdateResponseSchema } from '../../schemas/lists/update-list.js'
 import type {
   ListsUpdateRequestInput,
@@ -50,6 +55,10 @@ export interface ListsClient {
   ): Promise<ListsAddItemFromUrlResponseParsed>
   getItems(id: string): Promise<ListsGetItemsResponseParsed>
   reorderItems(id: string, input: ListsReorderItemsRequestInput): Promise<NoContentResponseParsed>
+  setVisibility(
+    id: string,
+    input: ListsSetVisibilityRequestInput,
+  ): Promise<ListsSetVisibilityResponseParsed>
 }
 
 export function createListsClient(http: HttpClient): ListsClient {
@@ -120,6 +129,14 @@ export function createListsClient(http: HttpClient): ListsClient {
         pathParams: { id },
         body: input,
         responseSchema: noContentResponseSchema,
+      }),
+    setVisibility: (id, input) =>
+      http.request({
+        method: HttpMethod.PUT,
+        path: ListsPaths.SET_VISIBILITY,
+        pathParams: { id },
+        body: input,
+        responseSchema: listsSetVisibilityResponseSchema,
       }),
   }
 }
