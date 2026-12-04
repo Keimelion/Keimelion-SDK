@@ -417,8 +417,28 @@ describe('list editor contract', () => {
     ).toBe(false)
   })
 
-  it('never lets visibility be set through the list update body yet', () => {
+  it('keeps visibility out of the list update body: the visibility switch owns it', () => {
     expect(schemas.listsUpdateRequestSchema.safeParse({ visibility: 'public' }).success).toBe(false)
+  })
+
+  it.each(LIST_VISIBILITY_VALUES)('accepts the %s visibility switch', (visibility) => {
+    expect(schemas.listsSetVisibilityRequestSchema.parse({ visibility })).toEqual({ visibility })
+  })
+
+  it.each([
+    {},
+    { visibility: 'unlisted' },
+    { visibility: 'PUBLIC' },
+    { visibility: null },
+    { visibility: 'public', title: 'Birthday' },
+  ])('rejects the visibility switch body %j', (body) => {
+    expect(schemas.listsSetVisibilityRequestSchema.safeParse(body).success).toBe(false)
+  })
+
+  it('answers the visibility switch with the list detail', () => {
+    const wire = { list: { ...buildListDetailWire(), visibility: 'public' } }
+
+    expect(schemas.listsSetVisibilityResponseSchema.parse(wire).list.visibility).toBe('public')
   })
 
   it('accepts a null addedBy on contributor list items', () => {
