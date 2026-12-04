@@ -1,5 +1,7 @@
 import { z } from 'zod'
+import { categorySummarySchema } from '../_shared/category-summary.js'
 import { imageDetailSchema } from '../_shared/image-detail.js'
+import { itemSourceDetailSchema } from '../_shared/item-detail.js'
 import { paginatedResponseSchema, paginationQuerySchema } from '../_shared/pagination.js'
 import { RESERVATION_SORT_FIELDS } from '../_shared/reservation-detail.js'
 import { sortQuerySchema } from '../_shared/sort.js'
@@ -24,11 +26,14 @@ export const userReservationSummarySchema = z.object({
     quantityDesired: z.number().int(),
     imageId: z.guid().nullable(),
     image: imageDetailSchema.nullable(),
+    sources: z.array(itemSourceDetailSchema),
+    categories: z.array(categorySummarySchema),
   }),
   list: z.object({
     id: z.guid(),
     slug: z.string(),
     title: z.string(),
+    occasionTypeId: z.guid().nullable(),
     ownerDisplayName: z.string().nullable(),
   }),
 })
