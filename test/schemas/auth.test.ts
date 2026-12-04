@@ -61,6 +61,23 @@ describe('loginResponseSchema', () => {
     expect(parsed.user.lastActiveAt).toBeNull()
   })
 
+  it('requires firstName and lastName on the user, null when unset', () => {
+    const named = loginResponseSchema.parse({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: { ...buildUserDetailWire(), firstName: 'Jane', lastName: 'Doe' },
+    })
+    const missing = loginResponseSchema.safeParse({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: { ...buildUserDetailWire(), firstName: undefined },
+    })
+
+    expect(named.user).toMatchObject({ firstName: 'Jane', lastName: 'Doe' })
+    expect(missing.success).toBe(false)
+    expectTypeOf<LoginResponseParsed['user']['firstName']>().toEqualTypeOf<string | null>()
+  })
+
   it('decodes a nested avatar image', () => {
     const parsed = loginResponseSchema.parse({
       accessToken: 'access',
