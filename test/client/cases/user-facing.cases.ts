@@ -303,8 +303,22 @@ export const USER_FACING_CASES: EndpointCase[] = [
       items: [
         {
           reservation: { id: ID, quantityBooked: 1, createdAt: CREATED_AT_ISO },
-          listItem: { id: ID, name: 'Headphones', quantityDesired: 2, imageId: null, image: null },
-          list: { id: ID, slug: 'birthday-abc', title: 'Birthday', ownerDisplayName: 'jane' },
+          listItem: {
+            id: ID,
+            name: 'Headphones',
+            quantityDesired: 2,
+            imageId: null,
+            image: null,
+            sources: [buildItemSourceDetailWire()],
+            categories: [buildCategorySummaryWire()],
+          },
+          list: {
+            id: ID,
+            slug: 'birthday-abc',
+            title: 'Birthday',
+            occasionTypeId: ID,
+            ownerDisplayName: 'jane',
+          },
         },
       ],
       pagination: PAGINATION_WIRE,
