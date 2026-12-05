@@ -1,6 +1,9 @@
 import { categoriesListResponseSchema } from '../../../src/schemas/categories/list-categories.js'
 import { collaboratorsAcceptInviteResponseSchema } from '../../../src/schemas/collaborators/accept-invite.js'
 import { collaboratorsCreateInviteResponseSchema } from '../../../src/schemas/collaborators/create-invite.js'
+import { collaboratorsListInvitesResponseSchema } from '../../../src/schemas/collaborators/list-invites.js'
+import { collaboratorsPreviewInviteResponseSchema } from '../../../src/schemas/collaborators/preview-invite.js'
+import { collaboratorsResendInviteResponseSchema } from '../../../src/schemas/collaborators/resend-invite.js'
 import { feedbackCreateResponseSchema } from '../../../src/schemas/feedback/create-feedback.js'
 import { healthGetResponseSchema } from '../../../src/schemas/health/get-health.js'
 import { itemsGetResponseSchema } from '../../../src/schemas/items/get-item.js'
@@ -35,6 +38,7 @@ import {
   buildItemWithSourcesWire,
   buildListDetailWire,
   buildListItemDetailWire,
+  buildReceivedInviteSummaryWire,
   buildReportDetailWire,
   buildReservationDetailWire,
   buildTagSummaryWire,
@@ -183,6 +187,40 @@ export const USER_FACING_CASES: EndpointCase[] = [
     schema: collaboratorsCreateInviteResponseSchema,
     status: 201,
     body: { email: 'bob@example.com' },
+  },
+  {
+    id: 'POST /v1/lists/:id/collaborators/invites/:inviteId/resend',
+    call: (client) => client.collaborators.resendInvite(ID, ID),
+    wire: { invite: buildCollaboratorDetailWire() },
+    schema: collaboratorsResendInviteResponseSchema,
+  },
+  {
+    id: 'POST /v1/collaborators/invites/preview',
+    call: (client) => client.collaborators.previewInvite({ token: INVITE_TOKEN }),
+    wire: { invite: buildReceivedInviteSummaryWire() },
+    schema: collaboratorsPreviewInviteResponseSchema,
+    auth: 'none',
+    body: { token: INVITE_TOKEN },
+  },
+  {
+    id: 'GET /v1/collaborators/invites',
+    call: (client) => client.collaborators.listMyInvites({ page: 2, limit: 10 }),
+    wire: paginated(buildReceivedInviteSummaryWire()),
+    schema: collaboratorsListInvitesResponseSchema,
+    query: { page: '2', limit: '10' },
+  },
+  {
+    id: 'POST /v1/collaborators/invites/:inviteId/accept',
+    call: (client) => client.collaborators.acceptInviteById(ID),
+    wire: { invite: buildCollaboratorDetailWire() },
+    schema: collaboratorsAcceptInviteResponseSchema,
+  },
+  {
+    id: 'POST /v1/collaborators/invites/:inviteId/decline',
+    call: (client) => client.collaborators.declineInviteById(ID),
+    wire: undefined,
+    schema: noContentResponseSchema,
+    status: 204,
   },
   {
     id: 'POST /v1/collaborators/invites/accept',

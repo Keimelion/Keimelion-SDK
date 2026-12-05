@@ -53,6 +53,9 @@ export const COLLAB_MEMBER_NOT_FOUND_MESSAGE = 'This user is not an editor of th
 
 export const COLLAB_OWNER_CANNOT_LEAVE_MESSAGE = 'The list owner cannot leave their own list'
 
+export const COLLAB_INVITE_RESEND_TOO_SOON_MESSAGE =
+  'This invitation was sent too recently to be sent again'
+
 export const RESERVATION_TOKEN_INVALID_MESSAGE =
   'The reservation token is invalid for this reservation'
 

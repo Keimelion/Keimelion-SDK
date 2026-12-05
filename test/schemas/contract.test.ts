@@ -13,6 +13,7 @@ import {
   buildItemSourceDetailWire,
   buildItemWithSourcesWire,
   buildListDetailWire,
+  buildReceivedInviteSummaryWire,
   buildUserDetailWire,
 } from '../fixtures.js'
 
@@ -132,6 +133,7 @@ describe('response conventions', () => {
     const declared = [
       ...Object.keys(schemas.adminUserDetailSchema.shape),
       ...Object.keys(schemas.collaboratorDetailSchema.shape),
+      ...Object.keys(schemas.receivedInviteSummarySchema.shape),
     ]
 
     expect(declared.filter((key) => /hash|token/i.test(key))).toEqual([])
@@ -604,6 +606,78 @@ describe('collaborator requests', () => {
 
     expect(member.inviteId).toBeNull()
     expect(pending.inviteId).toBe(ID)
+  })
+})
+
+describe('received invitations contract', () => {
+  const TOKEN = 'a'.repeat(64)
+
+  it('previews with the same strict 64-character hex token as accept', () => {
+    expect(schemas.collaboratorsPreviewInviteRequestSchema.parse({ token: TOKEN })).toEqual({
+      token: TOKEN,
+    })
+    expect(
+      schemas.collaboratorsPreviewInviteRequestSchema.safeParse({ token: 'z'.repeat(64) }).success,
+    ).toBe(false)
+    expect(
+      schemas.collaboratorsPreviewInviteRequestSchema.safeParse({ token: TOKEN, extra: 1 }).success,
+    ).toBe(false)
+  })
+
+  it('decodes the invitation dates and keeps the inviter public summary', () => {
+    const { invite } = schemas.collaboratorsPreviewInviteResponseSchema.parse({
+      invite: buildReceivedInviteSummaryWire(),
+    })
+
+    expect(invite.createdAt).toEqual(new Date(CREATED_AT_ISO))
+    expect(invite.expiresAt).toBeInstanceOf(Date)
+    expect(invite.inviter).toEqual({ id: ID, username: 'jane', avatar: null })
+    expect(invite.list).toEqual({ id: ID, title: 'Birthday', occasionTypeId: null })
+  })
+
+  it('never exposes the inviter email', () => {
+    const parsed = schemas.receivedInviteSummarySchema.parse({
+      ...buildReceivedInviteSummaryWire(),
+      inviter: { id: ID, username: 'jane', avatar: null, email: 'jane@example.com' },
+    })
+
+    expect(parsed.inviter).not.toHaveProperty('email')
+  })
+
+  it('accepts a null inviter once the account is gone', () => {
+    const wire = { ...buildReceivedInviteSummaryWire(), inviter: null }
+
+    expect(schemas.receivedInviteSummarySchema.parse(wire).inviter).toBeNull()
+  })
+
+  it('paginates my invitations with the shared pagination defaults', () => {
+    expect(schemas.collaboratorsListInvitesQuerySchema.parse({})).toEqual({ page: 1, limit: 20 })
+    expect(
+      schemas.collaboratorsListInvitesResponseSchema.parse({
+        items: [buildReceivedInviteSummaryWire()],
+        pagination: PAGINATION_WIRE,
+      }).items,
+    ).toHaveLength(1)
+  })
+
+  it('answers a resend with the collaborator detail', () => {
+    const wire = {
+      invite: {
+        id: ID,
+        listId: ID,
+        user: null,
+        invitedEmail: 'bob@example.com',
+        inviteStatus: 'pending',
+        role: 'editor',
+        acceptedAt: null,
+        createdAt: CREATED_AT_ISO,
+        updatedAt: CREATED_AT_ISO,
+      },
+    }
+
+    expect(schemas.collaboratorsResendInviteResponseSchema.parse(wire).invite.inviteStatus).toBe(
+      'pending',
+    )
   })
 })
 
