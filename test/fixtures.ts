@@ -12,6 +12,7 @@ import type {
   CollaboratorDetailInput,
   ListMemberSummaryInput,
 } from '../src/schemas/_shared/list-member.js'
+import type { ReceivedInviteSummaryInput } from '../src/schemas/collaborators/received-invite.js'
 import type { ReservationDetailInput } from '../src/schemas/_shared/reservation-detail.js'
 import type { ReportDetailInput } from '../src/schemas/reports/report-detail.js'
 import type { ShopSummaryInput } from '../src/schemas/_shared/shop-summary.js'
@@ -152,6 +153,18 @@ export function buildCollaboratorDetailWire(): CollaboratorDetailInput {
     role: 'editor',
     acceptedAt: null,
     ...TIMESTAMPS,
+  }
+}
+
+export function buildReceivedInviteSummaryWire(): ReceivedInviteSummaryInput {
+  return {
+    id: ID,
+    list: { id: ID, title: 'Birthday', occasionTypeId: null },
+    inviter: { id: ID, username: 'jane', avatar: null },
+    invitedEmail: 'bob@example.com',
+    role: 'editor',
+    createdAt: CREATED_AT_ISO,
+    expiresAt: UPDATED_AT_ISO,
   }
 }
 
