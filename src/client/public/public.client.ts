@@ -9,6 +9,8 @@ import type {
 } from '../../schemas/public/create-waitlist-entry.js'
 import { publicListsGetResponseSchema } from '../../schemas/public/get-public-list.js'
 import type { PublicListsGetResponseParsed } from '../../schemas/public/get-public-list.js'
+import { inspirationListsListResponseSchema } from '../../schemas/public/list-inspiration-lists.js'
+import type { InspirationListsListResponseParsed } from '../../schemas/public/list-inspiration-lists.js'
 import type { WaitlistUnsubscribeRequestInput } from '../../schemas/public/unsubscribe-waitlist-entry.js'
 import { RequestAuthMode } from '../_core/http-client.js'
 import type { HttpClient } from '../_core/http-client.js'
@@ -16,6 +18,7 @@ import { PublicPaths } from './public.paths.js'
 
 export interface PublicClient {
   getList(slug: string): Promise<PublicListsGetResponseParsed>
+  listInspirationLists(): Promise<InspirationListsListResponseParsed>
   createWaitlistEntry(input: WaitlistCreateRequestInput): Promise<WaitlistCreateResponseParsed>
   confirmWaitlistEntry(input: WaitlistConfirmRequestInput): Promise<NoContentResponseParsed>
   unsubscribeWaitlistEntry(input: WaitlistUnsubscribeRequestInput): Promise<NoContentResponseParsed>
@@ -30,6 +33,13 @@ export function createPublicClient(http: HttpClient): PublicClient {
         pathParams: { slug },
         auth: RequestAuthMode.NONE,
         responseSchema: publicListsGetResponseSchema,
+      }),
+    listInspirationLists: () =>
+      http.request({
+        method: HttpMethod.GET,
+        path: PublicPaths.LIST_INSPIRATION_LISTS,
+        auth: RequestAuthMode.NONE,
+        responseSchema: inspirationListsListResponseSchema,
       }),
     createWaitlistEntry: (input) =>
       http.request({

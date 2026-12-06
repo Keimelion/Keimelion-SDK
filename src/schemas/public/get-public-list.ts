@@ -60,6 +60,7 @@ export const publicListDetailSchema = z.object({
   listStatus: z.enum(LIST_STATUS_VALUES),
   occasionTypeId: z.guid().nullable(),
   eventDate: isoDateSchema.nullable(),
+  isInspiration: z.boolean(),
   owner: publicUserSummarySchema.nullable(),
   tags: z.array(tagSummarySchema),
   items: z.array(publicListItemDetailSchema),

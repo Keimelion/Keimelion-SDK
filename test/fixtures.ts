@@ -13,6 +13,7 @@ import type {
   ListMemberSummaryInput,
 } from '../src/schemas/_shared/list-member.js'
 import type { ReceivedInviteSummaryInput } from '../src/schemas/collaborators/received-invite.js'
+import type { InspirationListSummaryInput } from '../src/schemas/public/list-inspiration-lists.js'
 import type { ReservationDetailInput } from '../src/schemas/_shared/reservation-detail.js'
 import type { ReportDetailInput } from '../src/schemas/reports/report-detail.js'
 import type { ShopSummaryInput } from '../src/schemas/_shared/shop-summary.js'
@@ -189,6 +190,19 @@ export function buildListDetailWire(): ListDetailInput {
       },
     ],
     tags: [buildTagSummaryWire()],
+    ...TIMESTAMPS,
+  }
+}
+
+export function buildInspirationListSummaryWire(): InspirationListSummaryInput {
+  return {
+    id: ID,
+    slug: 'birthday-ideas-abc',
+    title: 'Birthday ideas',
+    description: null,
+    occasionType: { id: ID, slug: 'birthday', label: 'Birthday', emoji: null },
+    itemCount: 3,
+    cover: buildImageDetailWire(),
     ...TIMESTAMPS,
   }
 }
