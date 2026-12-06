@@ -65,6 +65,9 @@ export const RESERVATION_REQUIRES_RESERVER_NAME_MESSAGE =
 export const RESERVATION_INCONSISTENT_INTENT_MESSAGE =
   'Only the list owner may reserve on behalf of someone else (reserverName)'
 
+export const INSPIRATION_LIST_NOT_RESERVABLE_MESSAGE =
+  'Items of an inspiration list are examples and cannot be reserved'
+
 export const REPORT_TARGET_NOT_FOUND_MESSAGE = 'The reported user, list or item does not exist'
 
 export const REPORT_NOT_FOUND_MESSAGE = 'Report not found'

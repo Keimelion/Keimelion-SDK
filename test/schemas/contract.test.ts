@@ -11,6 +11,7 @@ import {
   PAGINATION_WIRE,
   SOURCE_ID,
   buildItemSourceDetailWire,
+  buildInspirationListSummaryWire,
   buildItemWithSourcesWire,
   buildListDetailWire,
   buildReceivedInviteSummaryWire,
@@ -678,6 +679,48 @@ describe('received invitations contract', () => {
     expect(schemas.collaboratorsResendInviteResponseSchema.parse(wire).invite.inviteStatus).toBe(
       'pending',
     )
+  })
+})
+
+describe('inspiration lists contract', () => {
+  it('decodes an inspiration list summary with its occasion and cover', () => {
+    const { lists } = schemas.inspirationListsListResponseSchema.parse({
+      lists: [buildInspirationListSummaryWire()],
+    })
+
+    expect(lists[0]?.createdAt).toEqual(new Date(CREATED_AT_ISO))
+    expect(lists[0]?.occasionType?.slug).toBe('birthday')
+    expect(lists[0]?.cover?.urls.md).toBe('https://cdn.example.com/abc-800.webp')
+  })
+
+  it('accepts a list without occasion or cover, and an empty answer', () => {
+    const wire = { ...buildInspirationListSummaryWire(), occasionType: null, cover: null }
+
+    expect(schemas.inspirationListSummarySchema.parse(wire)).toMatchObject({
+      occasionType: null,
+      cover: null,
+    })
+    expect(schemas.inspirationListsListResponseSchema.parse({ lists: [] }).lists).toEqual([])
+  })
+
+  it('rejects a negative item count', () => {
+    const wire = { ...buildInspirationListSummaryWire(), itemCount: -1 }
+
+    expect(schemas.inspirationListSummarySchema.safeParse(wire).success).toBe(false)
+  })
+
+  it('never exposes the list visibility or its owner on a summary', () => {
+    const declared = Object.keys(schemas.inspirationListSummarySchema.shape)
+
+    expect(declared).not.toContain('visibility')
+    expect(declared).not.toContain('owner')
+  })
+
+  it('requires the inspiration flag on the public list', () => {
+    const { isInspiration } = schemas.publicListDetailSchema.shape
+
+    expect(isInspiration.parse(true)).toBe(true)
+    expect(isInspiration.safeParse(undefined).success).toBe(false)
   })
 })
 

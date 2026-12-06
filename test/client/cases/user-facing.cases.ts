@@ -20,6 +20,7 @@ import { listsUpdateResponseSchema } from '../../../src/schemas/lists/update-lis
 import { occasionTypesListResponseSchema } from '../../../src/schemas/occasion-types/list-occasion-types.js'
 import { waitlistCreateResponseSchema } from '../../../src/schemas/public/create-waitlist-entry.js'
 import { publicListsGetResponseSchema } from '../../../src/schemas/public/get-public-list.js'
+import { inspirationListsListResponseSchema } from '../../../src/schemas/public/list-inspiration-lists.js'
 import { reservationsCreateResponseSchema } from '../../../src/schemas/reservations/create-reservation.js'
 import { reportsCreateResponseSchema } from '../../../src/schemas/reports/create-report.js'
 import { reservationsGetResponseSchema } from '../../../src/schemas/reservations/get-reservation.js'
@@ -33,6 +34,7 @@ import {
   buildCategorySummaryWire,
   buildCollaboratorDetailWire,
   buildFeedbackDetailWire,
+  buildInspirationListSummaryWire,
   buildItemDetailWire,
   buildItemSourceDetailWire,
   buildItemWithSourcesWire,
@@ -80,6 +82,7 @@ const publicList = {
   listStatus: 'active',
   occasionTypeId: null,
   eventDate: '2026-12-25',
+  isInspiration: false,
   owner: { id: ID, username: 'jane', avatar: null },
   tags: [buildTagSummaryWire()],
   items: [publicListItem],
@@ -429,6 +432,13 @@ export const USER_FACING_CASES: EndpointCase[] = [
     schema: publicListsGetResponseSchema,
     auth: 'none',
     pathOverrides: { slug: 'birthday-abc' },
+  },
+  {
+    id: 'GET /v1/public/inspiration-lists',
+    call: (client) => client.public.listInspirationLists(),
+    wire: { lists: [buildInspirationListSummaryWire()] },
+    schema: inspirationListsListResponseSchema,
+    auth: 'none',
   },
   {
     id: 'POST /v1/public/waitlist',
