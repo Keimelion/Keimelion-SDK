@@ -6,6 +6,11 @@ import type {
   ItemsListQueryInput,
   ItemsListResponseParsed,
 } from '../../schemas/items/list-items.js'
+import { itemsPreviewFromUrlResponseSchema } from '../../schemas/items/preview-from-url.js'
+import type {
+  ItemsPreviewFromUrlRequestInput,
+  ItemsPreviewFromUrlResponseParsed,
+} from '../../schemas/items/preview-from-url.js'
 import { RequestAuthMode } from '../_core/http-client.js'
 import type { HttpClient } from '../_core/http-client.js'
 import { ItemsPaths } from './items.paths.js'
@@ -13,6 +18,7 @@ import { ItemsPaths } from './items.paths.js'
 export interface ItemsClient {
   list(query?: ItemsListQueryInput): Promise<ItemsListResponseParsed>
   get(id: string): Promise<ItemsGetResponseParsed>
+  previewFromUrl(input: ItemsPreviewFromUrlRequestInput): Promise<ItemsPreviewFromUrlResponseParsed>
 }
 
 export function createItemsClient(http: HttpClient): ItemsClient {
@@ -32,6 +38,13 @@ export function createItemsClient(http: HttpClient): ItemsClient {
         pathParams: { id },
         auth: RequestAuthMode.NONE,
         responseSchema: itemsGetResponseSchema,
+      }),
+    previewFromUrl: (input) =>
+      http.request({
+        method: HttpMethod.POST,
+        path: ItemsPaths.PREVIEW_FROM_URL,
+        body: input,
+        responseSchema: itemsPreviewFromUrlResponseSchema,
       }),
   }
 }

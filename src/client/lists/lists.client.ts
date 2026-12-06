@@ -6,11 +6,6 @@ import type {
   ListsAddItemRequestInput,
   ListsAddItemResponseParsed,
 } from '../../schemas/lists/add-item.js'
-import { listsAddItemFromUrlResponseSchema } from '../../schemas/lists/add-item-from-url.js'
-import type {
-  ListsAddItemFromUrlRequestInput,
-  ListsAddItemFromUrlResponseParsed,
-} from '../../schemas/lists/add-item-from-url.js'
 import { listsCreateResponseSchema } from '../../schemas/lists/create-list.js'
 import type {
   ListsCreateRequestInput,
@@ -49,10 +44,6 @@ export interface ListsClient {
     id: string,
     input: ListsAddItemRequestInput | FormData,
   ): Promise<ListsAddItemResponseParsed>
-  previewItemFromUrl(
-    id: string,
-    input: ListsAddItemFromUrlRequestInput,
-  ): Promise<ListsAddItemFromUrlResponseParsed>
   getItems(id: string): Promise<ListsGetItemsResponseParsed>
   reorderItems(id: string, input: ListsReorderItemsRequestInput): Promise<NoContentResponseParsed>
   setVisibility(
@@ -106,14 +97,6 @@ export function createListsClient(http: HttpClient): ListsClient {
         pathParams: { id },
         body: input,
         responseSchema: listsAddItemResponseSchema,
-      }),
-    previewItemFromUrl: (id, input) =>
-      http.request({
-        method: HttpMethod.POST,
-        path: ListsPaths.ADD_ITEM_FROM_URL,
-        pathParams: { id },
-        body: input,
-        responseSchema: listsAddItemFromUrlResponseSchema,
       }),
     getItems: (id) =>
       http.request({

@@ -496,11 +496,11 @@ describe('list editor contract', () => {
   })
 })
 
-describe('add item from url request', () => {
+describe('items preview from url request', () => {
   const SOURCE_URL = 'https://shop.example.com/p/1'
 
   it('accepts an https source URL', () => {
-    expect(schemas.listsAddItemFromUrlRequestSchema.parse({ sourceUrl: SOURCE_URL })).toEqual({
+    expect(schemas.itemsPreviewFromUrlRequestSchema.parse({ sourceUrl: SOURCE_URL })).toEqual({
       sourceUrl: SOURCE_URL,
     })
   })
@@ -512,24 +512,24 @@ describe('add item from url request', () => {
     'javascript:alert(1)',
     'data:text/html,hi',
   ])('rejects %s', (sourceUrl) => {
-    expect(schemas.listsAddItemFromUrlRequestSchema.safeParse({ sourceUrl }).success).toBe(false)
+    expect(schemas.itemsPreviewFromUrlRequestSchema.safeParse({ sourceUrl }).success).toBe(false)
   })
 
   it('rejects a missing URL, an overlong URL and unknown keys', () => {
     const overlong = `https://shop.example.com/${'a'.repeat(schemas.MAX_SOURCE_URL_LENGTH)}`
 
-    expect(schemas.listsAddItemFromUrlRequestSchema.safeParse({}).success).toBe(false)
+    expect(schemas.itemsPreviewFromUrlRequestSchema.safeParse({}).success).toBe(false)
     expect(
-      schemas.listsAddItemFromUrlRequestSchema.safeParse({ sourceUrl: overlong }).success,
+      schemas.itemsPreviewFromUrlRequestSchema.safeParse({ sourceUrl: overlong }).success,
     ).toBe(false)
     expect(
-      schemas.listsAddItemFromUrlRequestSchema.safeParse({ sourceUrl: SOURCE_URL, name: 'x' })
+      schemas.itemsPreviewFromUrlRequestSchema.safeParse({ sourceUrl: SOURCE_URL, name: 'x' })
         .success,
     ).toBe(false)
   })
 })
 
-describe('add item from url response', () => {
+describe('items preview from url response', () => {
   const DRAFT = {
     name: 'Linen apron',
     sourceUrl: 'https://shop.example.com/p/1',
@@ -539,7 +539,7 @@ describe('add item from url response', () => {
   }
 
   it('answers a draft that is a valid add product request as is', () => {
-    const { draft } = schemas.listsAddItemFromUrlResponseSchema.parse({ draft: DRAFT })
+    const { draft } = schemas.itemsPreviewFromUrlResponseSchema.parse({ draft: DRAFT })
 
     expect(draft).toEqual(DRAFT)
     expect(schemas.listsAddItemRequestSchema.safeParse(draft).success).toBe(true)
@@ -548,7 +548,7 @@ describe('add item from url response', () => {
   it('accepts a minimal draft named after the shop host', () => {
     const minimal = { name: 'shop.example.com', sourceUrl: DRAFT.sourceUrl, currency: 'EUR' }
 
-    expect(schemas.listsAddItemFromUrlResponseSchema.parse({ draft: minimal }).draft).toEqual(
+    expect(schemas.itemsPreviewFromUrlResponseSchema.parse({ draft: minimal }).draft).toEqual(
       minimal,
     )
   })

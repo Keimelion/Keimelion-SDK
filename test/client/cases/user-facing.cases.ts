@@ -8,9 +8,9 @@ import { feedbackCreateResponseSchema } from '../../../src/schemas/feedback/crea
 import { healthGetResponseSchema } from '../../../src/schemas/health/get-health.js'
 import { itemsGetResponseSchema } from '../../../src/schemas/items/get-item.js'
 import { itemsListResponseSchema } from '../../../src/schemas/items/list-items.js'
+import { itemsPreviewFromUrlResponseSchema } from '../../../src/schemas/items/preview-from-url.js'
 import { listItemsUpdateResponseSchema } from '../../../src/schemas/list-items/update-list-item.js'
 import { listsAddItemResponseSchema } from '../../../src/schemas/lists/add-item.js'
-import { listsAddItemFromUrlResponseSchema } from '../../../src/schemas/lists/add-item-from-url.js'
 import { listsCreateResponseSchema } from '../../../src/schemas/lists/create-list.js'
 import { listsGetItemsResponseSchema } from '../../../src/schemas/lists/get-items.js'
 import { listsGetResponseSchema } from '../../../src/schemas/lists/get-list.js'
@@ -151,23 +151,6 @@ export const USER_FACING_CASES: EndpointCase[] = [
     body: { itemId: ID },
   },
   {
-    id: 'POST /v1/lists/:id/items/from-url',
-    call: (client) =>
-      client.lists.previewItemFromUrl(ID, { sourceUrl: 'https://shop.example.com/p/1' }),
-    wire: {
-      draft: {
-        name: 'Linen apron',
-        sourceUrl: 'https://shop.example.com/p/1',
-        price: '29.90',
-        currency: 'EUR',
-        imageUrl: 'https://cdn.shop.example.com/apron.jpg',
-      },
-    },
-    schema: listsAddItemFromUrlResponseSchema,
-    status: 200,
-    body: { sourceUrl: 'https://shop.example.com/p/1' },
-  },
-  {
     id: 'GET /v1/lists/:id/items',
     call: (client) => client.lists.getItems(ID),
     wire: {
@@ -289,6 +272,22 @@ export const USER_FACING_CASES: EndpointCase[] = [
     wire: { item: buildItemWithSourcesWire() },
     schema: itemsGetResponseSchema,
     auth: 'none',
+  },
+  {
+    id: 'POST /v1/items/from-url',
+    call: (client) => client.items.previewFromUrl({ sourceUrl: 'https://shop.example.com/p/1' }),
+    wire: {
+      draft: {
+        name: 'Linen apron',
+        sourceUrl: 'https://shop.example.com/p/1',
+        price: '29.90',
+        currency: 'EUR',
+        imageUrl: 'https://cdn.shop.example.com/apron.jpg',
+      },
+    },
+    schema: itemsPreviewFromUrlResponseSchema,
+    status: 200,
+    body: { sourceUrl: 'https://shop.example.com/p/1' },
   },
   {
     id: 'GET /v1/categories',
