@@ -7,6 +7,11 @@ import type {
   ListsAddItemResponseParsed,
 } from '../../schemas/lists/add-item.js'
 import { listsCreateResponseSchema } from '../../schemas/lists/create-list.js'
+import { listsDuplicateResponseSchema } from '../../schemas/lists/duplicate-list.js'
+import type {
+  ListsDuplicateRequestInput,
+  ListsDuplicateResponseParsed,
+} from '../../schemas/lists/duplicate-list.js'
 import type {
   ListsCreateRequestInput,
   ListsCreateResponseParsed,
@@ -50,6 +55,7 @@ export interface ListsClient {
     id: string,
     input: ListsSetVisibilityRequestInput,
   ): Promise<ListsSetVisibilityResponseParsed>
+  duplicate(id: string, input?: ListsDuplicateRequestInput): Promise<ListsDuplicateResponseParsed>
 }
 
 export function createListsClient(http: HttpClient): ListsClient {
@@ -120,6 +126,14 @@ export function createListsClient(http: HttpClient): ListsClient {
         pathParams: { id },
         body: input,
         responseSchema: listsSetVisibilityResponseSchema,
+      }),
+    duplicate: (id, input = {}) =>
+      http.request({
+        method: HttpMethod.POST,
+        path: ListsPaths.DUPLICATE,
+        pathParams: { id },
+        body: input,
+        responseSchema: listsDuplicateResponseSchema,
       }),
   }
 }
