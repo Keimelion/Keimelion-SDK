@@ -623,6 +623,7 @@ describe('collaborator requests', () => {
       invitedEmail: null,
       status: 'accepted',
       role: 'owner',
+      expiresAt: null,
     })
     const pending = schemas.collaboratorSummarySchema.parse({
       inviteId: ID,
@@ -630,10 +631,38 @@ describe('collaborator requests', () => {
       invitedEmail: 'bob@example.com',
       status: 'pending',
       role: 'editor',
+      expiresAt: '2026-12-13T10:00:00.000Z',
     })
 
     expect(member.inviteId).toBeNull()
+    expect(member.expiresAt).toBeNull()
     expect(pending.inviteId).toBe(ID)
+    expect(pending.expiresAt).toEqual(new Date('2026-12-13T10:00:00.000Z'))
+  })
+
+  it('accepts an expired invite entry', () => {
+    const expired = schemas.collaboratorSummarySchema.parse({
+      inviteId: ID,
+      user: null,
+      invitedEmail: 'bob@example.com',
+      status: 'expired',
+      role: 'editor',
+      expiresAt: '2026-11-29T10:00:00.000Z',
+    })
+
+    expect(expired.status).toBe('expired')
+  })
+
+  it('requires expiresAt on a collaborator summary', () => {
+    expect(
+      schemas.collaboratorSummarySchema.safeParse({
+        inviteId: null,
+        user: null,
+        invitedEmail: null,
+        status: 'accepted',
+        role: 'owner',
+      }).success,
+    ).toBe(false)
   })
 })
 
