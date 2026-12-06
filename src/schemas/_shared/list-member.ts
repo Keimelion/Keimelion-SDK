@@ -15,13 +15,15 @@ export const listMemberSummarySchema = z.object({
 export type ListMemberSummaryInput = z.input<typeof listMemberSummarySchema>
 export type ListMemberSummaryParsed = z.output<typeof listMemberSummarySchema>
 
-// inviteId is set on a pending invite entry (the id to revoke) and null on a member entry.
+// inviteId and expiresAt are set on an invite entry (pending or expired: the id to resend or
+// revoke) and null on a member entry.
 export const collaboratorSummarySchema = z.object({
   inviteId: z.guid().nullable(),
   user: listMemberSummarySchema.nullable(),
   invitedEmail: z.string().nullable(),
   status: z.enum(INVITE_STATUS_VALUES),
   role: z.enum(LIST_USER_ROLE_VALUES),
+  expiresAt: isoDateTimeSchema.nullable(),
 })
 
 export type CollaboratorSummaryInput = z.input<typeof collaboratorSummarySchema>

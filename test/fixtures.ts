@@ -187,6 +187,7 @@ export function buildListDetailWire(): ListDetailInput {
         invitedEmail: null,
         status: 'accepted',
         role: 'owner',
+        expiresAt: null,
       },
     ],
     tags: [buildTagSummaryWire()],
