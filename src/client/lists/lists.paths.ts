@@ -5,7 +5,6 @@ export const ListsPaths = {
   UPDATE: '/v1/lists/:id',
   DELETE: '/v1/lists/:id',
   ADD_ITEM: '/v1/lists/:id/items',
-  ADD_ITEM_FROM_URL: '/v1/lists/:id/items/from-url',
   GET_ITEMS: '/v1/lists/:id/items',
   REORDER_ITEMS: '/v1/lists/:id/items/order',
   SET_VISIBILITY: '/v1/lists/:id/visibility',
