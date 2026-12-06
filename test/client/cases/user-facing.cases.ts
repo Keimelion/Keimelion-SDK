@@ -12,6 +12,7 @@ import { itemsPreviewFromUrlResponseSchema } from '../../../src/schemas/items/pr
 import { listItemsUpdateResponseSchema } from '../../../src/schemas/list-items/update-list-item.js'
 import { listsAddItemResponseSchema } from '../../../src/schemas/lists/add-item.js'
 import { listsCreateResponseSchema } from '../../../src/schemas/lists/create-list.js'
+import { listsDuplicateResponseSchema } from '../../../src/schemas/lists/duplicate-list.js'
 import { listsGetItemsResponseSchema } from '../../../src/schemas/lists/get-items.js'
 import { listsGetResponseSchema } from '../../../src/schemas/lists/get-list.js'
 import { listsListResponseSchema } from '../../../src/schemas/lists/list-lists.js'
@@ -132,6 +133,14 @@ export const USER_FACING_CASES: EndpointCase[] = [
     wire: { list: { ...buildListDetailWire(), visibility: 'public' } },
     schema: listsSetVisibilityResponseSchema,
     body: { visibility: 'public' },
+  },
+  {
+    id: 'POST /v1/lists/:id/duplicate',
+    call: (client) => client.lists.duplicate(ID, { title: 'Birthday 2027' }),
+    wire: { list: { ...buildListDetailWire(), title: 'Birthday 2027' } },
+    schema: listsDuplicateResponseSchema,
+    status: 201,
+    body: { title: 'Birthday 2027' },
   },
   {
     id: 'DELETE /v1/lists/:id',

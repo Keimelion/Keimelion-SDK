@@ -444,6 +444,32 @@ describe('list editor contract', () => {
     expect(schemas.listsSetVisibilityResponseSchema.parse(wire).list.visibility).toBe('public')
   })
 
+  it.each([{}, { title: 'Birthday 2027' }])('accepts the list duplicate body %j', (body) => {
+    expect(schemas.listsDuplicateRequestSchema.parse(body)).toEqual(body)
+  })
+
+  it('trims the title of a list duplicate', () => {
+    expect(schemas.listsDuplicateRequestSchema.parse({ title: '  Birthday 2027  ' })).toEqual({
+      title: 'Birthday 2027',
+    })
+  })
+
+  it.each([
+    { title: '' },
+    { title: '   ' },
+    { title: 'a'.repeat(201) },
+    { title: null },
+    { title: 'Birthday', eventDate: '2027-01-01' },
+  ])('rejects the list duplicate body %j', (body) => {
+    expect(schemas.listsDuplicateRequestSchema.safeParse(body).success).toBe(false)
+  })
+
+  it('answers a list duplicate with the new list detail', () => {
+    const wire = { list: { ...buildListDetailWire(), visibility: 'private' } }
+
+    expect(schemas.listsDuplicateResponseSchema.parse(wire).list.visibility).toBe('private')
+  })
+
   it('accepts a null addedBy on contributor list items', () => {
     const addedBy = schemas.contributorListItemDetailSchema.shape.addedBy
 

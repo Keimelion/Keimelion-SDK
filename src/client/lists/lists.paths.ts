@@ -8,4 +8,5 @@ export const ListsPaths = {
   GET_ITEMS: '/v1/lists/:id/items',
   REORDER_ITEMS: '/v1/lists/:id/items/order',
   SET_VISIBILITY: '/v1/lists/:id/visibility',
+  DUPLICATE: '/v1/lists/:id/duplicate',
 } as const
