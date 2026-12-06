@@ -15,6 +15,7 @@ import {
   buildItemWithSourcesWire,
   buildListDetailWire,
   buildReceivedInviteSummaryWire,
+  buildTagSummaryWire,
   buildUserDetailWire,
 } from '../fixtures.js'
 
@@ -784,6 +785,62 @@ describe('items catalog query', () => {
       'category must be a category id or a category slug',
     )
     expect(schemas.itemsListQuerySchema.safeParse({ category: '' }).success).toBe(false)
+  })
+})
+
+describe('items catalog tag filter', () => {
+  const TAG_ID = 'abcdef12-3456-4789-8abc-def123456789'
+
+  it('accepts a tag id, lowercased, or a tag slug', () => {
+    expect(schemas.itemsListQuerySchema.parse({ tag: TAG_ID.toUpperCase() }).tag).toBe(TAG_ID)
+    expect(schemas.itemsListQuerySchema.parse({ tag: 'board-games' }).tag).toBe('board-games')
+    expect(schemas.itemsListQuerySchema.parse({ tag: 'x' }).tag).toBe('x')
+  })
+
+  it('combines the tag with the category', () => {
+    expect(schemas.itemsListQuerySchema.parse({ category: 'audio', tag: 'gaming' })).toEqual({
+      page: 1,
+      limit: 20,
+      category: 'audio',
+      tag: 'gaming',
+    })
+  })
+
+  it.each(['Not a slug!', '', 'a'.repeat(schemas.MAX_TAG_SLUG_LENGTH + 1)])(
+    'rejects the tag %j',
+    (tag) => {
+      const result = schemas.itemsListQuerySchema.safeParse({ tag })
+
+      expect(result.success).toBe(false)
+    },
+  )
+
+  it('names both accepted forms in the tag error', () => {
+    const result = schemas.itemsListQuerySchema.safeParse({ tag: 'Not a slug!' })
+
+    expect(result.error?.issues[0]?.message).toBe('tag must be a tag id or a tag slug')
+  })
+})
+
+describe('catalog items contract', () => {
+  const LIST_ID = 'abcdef12-3456-4789-8abc-def123456789'
+
+  it('exposes the caller lists that already hold a catalog item', () => {
+    const wire = { item: { ...buildItemWithSourcesWire(), inMyListIds: [LIST_ID] } }
+
+    expect(schemas.itemsGetResponseSchema.parse(wire).item.inMyListIds).toEqual([LIST_ID])
+  })
+
+  it('requires inMyListIds on catalog items', () => {
+    expect(
+      schemas.itemsGetResponseSchema.safeParse({ item: buildItemWithSourcesWire() }).success,
+    ).toBe(false)
+  })
+
+  it('caps the browse tag choices', () => {
+    const tags = Array.from({ length: schemas.MAX_CATALOG_TAGS + 1 }, () => buildTagSummaryWire())
+
+    expect(schemas.itemsListTagsResponseSchema.safeParse({ tags }).success).toBe(false)
   })
 })
 

@@ -7,6 +7,7 @@ import { collaboratorsResendInviteResponseSchema } from '../../../src/schemas/co
 import { feedbackCreateResponseSchema } from '../../../src/schemas/feedback/create-feedback.js'
 import { healthGetResponseSchema } from '../../../src/schemas/health/get-health.js'
 import { itemsGetResponseSchema } from '../../../src/schemas/items/get-item.js'
+import { itemsListTagsResponseSchema } from '../../../src/schemas/items/list-item-tags.js'
 import { itemsListResponseSchema } from '../../../src/schemas/items/list-items.js'
 import { itemsPreviewFromUrlResponseSchema } from '../../../src/schemas/items/preview-from-url.js'
 import { listItemsUpdateResponseSchema } from '../../../src/schemas/list-items/update-list-item.js'
@@ -269,18 +270,24 @@ export const USER_FACING_CASES: EndpointCase[] = [
   },
   {
     id: 'GET /v1/items',
-    call: (client) => client.items.list({ limit: 5, query: 'headphones', category: 'audio' }),
-    wire: paginated(buildItemWithSourcesWire()),
+    call: (client) =>
+      client.items.list({ limit: 5, query: 'headphones', category: 'audio', tag: 'gaming' }),
+    wire: paginated({ ...buildItemWithSourcesWire(), inMyListIds: [ID] }),
     schema: itemsListResponseSchema,
+    query: { limit: '5', query: 'headphones', category: 'audio', tag: 'gaming' },
+  },
+  {
+    id: 'GET /v1/items/tags',
+    call: (client) => client.items.listTags(),
+    wire: { tags: [buildTagSummaryWire()] },
+    schema: itemsListTagsResponseSchema,
     auth: 'none',
-    query: { limit: '5', query: 'headphones', category: 'audio' },
   },
   {
     id: 'GET /v1/items/:id',
     call: (client) => client.items.get(ID),
-    wire: { item: buildItemWithSourcesWire() },
+    wire: { item: { ...buildItemWithSourcesWire(), inMyListIds: [] } },
     schema: itemsGetResponseSchema,
-    auth: 'none',
   },
   {
     id: 'POST /v1/items/from-url',
