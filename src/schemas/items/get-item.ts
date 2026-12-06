@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { itemWithSourcesDetailSchema } from '../_shared/item-detail.js'
+import { catalogItemDetailSchema } from './catalog-item.js'
 
 export const itemsGetResponseSchema = z.object({
-  item: itemWithSourcesDetailSchema,
+  item: catalogItemDetailSchema,
 })
 
 export type ItemsGetResponseInput = z.input<typeof itemsGetResponseSchema>
