@@ -294,6 +294,7 @@ describe.each<[string, z.ZodType, readonly string[], Record<string, readonly str
       createdAt: ['gte', 'lte', 'between'],
     },
   ],
+  ['GET /v1/items', schemas.itemsListQuerySchema, ['trending'], null],
 ])('%s sort and filters', (id, querySchema, sortFields, filters) => {
   it.each(sortFields)('accepts sort on %s', (field) => {
     expect(querySchema.safeParse({ sort: `${field}:desc` }).success).toBe(true)
@@ -810,6 +811,47 @@ describe('items catalog query', () => {
   })
 })
 
+describe('items catalog trending sort', () => {
+  it.each(['desc', 'asc'] as const)(
+    'parses trending:%s into a field and a direction',
+    (direction) => {
+      expect(schemas.itemsListQuerySchema.parse({ sort: `trending:${direction}` }).sort).toEqual({
+        field: 'trending',
+        direction,
+      })
+    },
+  )
+
+  it('leaves the sort unset when absent so the API keeps its default order', () => {
+    expect(schemas.itemsListQuerySchema.parse({}).sort).toBeUndefined()
+  })
+
+  it.each(['trending', 'trending:down', 'createdAt:desc', 'trending:desc:asc', ''])(
+    'rejects the sort %j',
+    (sort) => {
+      expect(schemas.itemsListQuerySchema.safeParse({ sort }).success).toBe(false)
+    },
+  )
+
+  it('combines the sort with the search and the filters', () => {
+    expect(
+      schemas.itemsListQuerySchema.parse({
+        query: 'lego',
+        category: 'toys',
+        tag: 'gaming',
+        sort: 'trending:desc',
+      }),
+    ).toEqual({
+      page: 1,
+      limit: 20,
+      query: 'lego',
+      category: 'toys',
+      tag: 'gaming',
+      sort: { field: 'trending', direction: 'desc' },
+    })
+  })
+})
+
 describe('items catalog tag filter', () => {
   const TAG_ID = 'abcdef12-3456-4789-8abc-def123456789'
 
@@ -847,15 +889,41 @@ describe('items catalog tag filter', () => {
 describe('catalog items contract', () => {
   const LIST_ID = 'abcdef12-3456-4789-8abc-def123456789'
 
+  function buildCatalogItemWire(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+    return { ...buildItemWithSourcesWire(), inMyListIds: [], trendingScore: 0, ...overrides }
+  }
+
   it('exposes the caller lists that already hold a catalog item', () => {
-    const wire = { item: { ...buildItemWithSourcesWire(), inMyListIds: [LIST_ID] } }
+    const wire = { item: buildCatalogItemWire({ inMyListIds: [LIST_ID] }) }
 
     expect(schemas.itemsGetResponseSchema.parse(wire).item.inMyListIds).toEqual([LIST_ID])
   })
 
   it('requires inMyListIds on catalog items', () => {
+    const item = { ...buildItemWithSourcesWire(), trendingScore: 0 }
+
+    expect(schemas.itemsGetResponseSchema.safeParse({ item }).success).toBe(false)
+  })
+
+  it('exposes the trending score of a catalog item, 0 without recent activity', () => {
+    expect(schemas.catalogItemDetailSchema.parse(buildCatalogItemWire()).trendingScore).toBe(0)
     expect(
-      schemas.itemsGetResponseSchema.safeParse({ item: buildItemWithSourcesWire() }).success,
+      schemas.itemsListResponseSchema.parse({
+        items: [buildCatalogItemWire({ trendingScore: 12 })],
+        pagination: PAGINATION_WIRE,
+      }).items[0]?.trendingScore,
+    ).toBe(12)
+  })
+
+  it('requires trendingScore on catalog items', () => {
+    const item = { ...buildItemWithSourcesWire(), inMyListIds: [] }
+
+    expect(schemas.catalogItemDetailSchema.safeParse(item).success).toBe(false)
+  })
+
+  it.each([-1, 1.5, '3', null])('rejects the trending score %j', (trendingScore) => {
+    expect(
+      schemas.catalogItemDetailSchema.safeParse(buildCatalogItemWire({ trendingScore })).success,
     ).toBe(false)
   })
 
