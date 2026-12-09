@@ -22,7 +22,6 @@ import { adminItemsUpdateResponseSchema } from '../../../src/schemas/admin/items
 import {
   adminListsGetResponseSchema,
   adminListsListResponseSchema,
-  adminListsRestoreResponseSchema,
 } from '../../../src/schemas/admin/lists/admin-list-detail.js'
 import { adminListsListItemsResponseSchema } from '../../../src/schemas/admin/lists/list-list-items.js'
 import { adminListsUpdateResponseSchema } from '../../../src/schemas/admin/lists/update-list.js'
@@ -102,7 +101,6 @@ function buildAdminListWire(): object {
     ...buildListDetailWire(),
     collaborators: undefined,
     owner: buildUserDetailWire(),
-    deletedAt: null,
     itemCount: 3,
     totalEstimatedPrice: '59.97',
     displayCurrency: 'EUR',
@@ -250,10 +248,10 @@ export const ADMIN_CASES: EndpointCase[] = [
   },
   {
     id: 'PATCH /v1/admin/lists/:id',
-    call: (client) => client.admin.lists.update(ID, { listStatus: 'deleted' }),
+    call: (client) => client.admin.lists.update(ID, { title: 'Birthday' }),
     wire: { list: buildAdminListWire() },
     schema: adminListsUpdateResponseSchema,
-    body: { listStatus: 'deleted' },
+    body: { title: 'Birthday' },
   },
   {
     id: 'DELETE /v1/admin/lists/:id',
@@ -261,12 +259,6 @@ export const ADMIN_CASES: EndpointCase[] = [
     wire: undefined,
     schema: noContentResponseSchema,
     status: 204,
-  },
-  {
-    id: 'POST /v1/admin/lists/:id/restore',
-    call: (client) => client.admin.lists.restore(ID),
-    wire: { list: buildAdminListWire() },
-    schema: adminListsRestoreResponseSchema,
   },
   {
     id: 'GET /v1/admin/lists/:id/items',

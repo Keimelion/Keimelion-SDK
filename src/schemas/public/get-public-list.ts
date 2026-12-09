@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { ITEM_STATUS_VALUES } from '../../enums/item-status.js'
-import { LIST_STATUS_VALUES } from '../../enums/list-status.js'
 import { categorySummarySchema } from '../_shared/category-summary.js'
 import { imageDetailSchema } from '../_shared/image-detail.js'
 import { itemSourceDetailSchema } from '../_shared/item-detail.js'
@@ -57,7 +56,6 @@ export const publicListDetailSchema = z.object({
   title: z.string(),
   slug: z.string(),
   description: z.string().nullable(),
-  listStatus: z.enum(LIST_STATUS_VALUES),
   occasionTypeId: z.guid().nullable(),
   eventDate: isoDateSchema.nullable(),
   isInspiration: z.boolean(),

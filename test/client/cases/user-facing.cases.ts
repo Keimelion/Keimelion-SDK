@@ -81,7 +81,6 @@ const publicList = {
   title: 'Birthday',
   slug: 'birthday-abc',
   description: null,
-  listStatus: 'active',
   occasionTypeId: null,
   eventDate: '2026-12-25',
   isInspiration: false,

@@ -1,5 +1,4 @@
 import { z } from 'zod'
-import { LIST_STATUS_VALUES } from '../../../enums/list-status.js'
 import {
   listDescriptionSchema,
   listEventDateSchema,
@@ -14,7 +13,6 @@ export const adminListsUpdateRequestSchema = z.strictObject({
   description: listDescriptionSchema.optional(),
   occasionTypeId: listOccasionTypeIdSchema.optional(),
   eventDate: listEventDateSchema.optional(),
-  listStatus: z.enum(LIST_STATUS_VALUES).optional(),
   tags: tagNamesSchema.optional(),
 })
 

@@ -2,7 +2,6 @@ import { describe, expect, expectTypeOf, it } from 'vitest'
 import type { z } from 'zod'
 import { ITEM_CONTRIBUTION_ACTION_VALUES } from '../../src/enums/item-contribution-action.js'
 import { ITEM_STATUS_VALUES } from '../../src/enums/item-status.js'
-import { LIST_STATUS_VALUES } from '../../src/enums/list-status.js'
 import { LIST_VISIBILITY_VALUES } from '../../src/enums/list-visibility.js'
 import * as schemas from '../../src/schemas/index.js'
 import {
@@ -197,7 +196,7 @@ describe.each<[string, z.ZodType, readonly string[], Record<string, readonly str
   [
     'GET /v1/lists',
     schemas.listsListQuerySchema,
-    ['createdAt', 'updatedAt', 'title', 'listStatus', 'eventDate'],
+    ['createdAt', 'updatedAt', 'title', 'eventDate'],
     null,
   ],
   [
@@ -230,15 +229,13 @@ describe.each<[string, z.ZodType, readonly string[], Record<string, readonly str
   [
     'GET /v1/admin/lists',
     schemas.adminListsListQuerySchema,
-    ['createdAt', 'updatedAt', 'title', 'listStatus', 'eventDate'],
+    ['createdAt', 'updatedAt', 'title', 'eventDate'],
     {
       id: ['eq', 'in'],
       title: ['eq', 'ilike'],
-      listStatus: ['eq', 'in'],
       occasionTypeId: ['eq', 'isNull'],
       createdAt: ['gte', 'lte', 'between'],
       updatedAt: ['gte', 'lte', 'between'],
-      deletedAt: ['isNull'],
     },
   ],
   [
@@ -321,18 +318,14 @@ describe('list requests', () => {
     expect(schemas.listsCreateRequestSchema.safeParse({ title: 'a', extra: 1 }).success).toBe(false)
   })
 
-  it('never lets an owner change the list status, while an admin can still delete', () => {
+  it('has no list status: a deleted list is gone, so neither update schema accepts one', () => {
     expect(schemas.listsUpdateRequestSchema.safeParse({ listStatus: 'active' }).success).toBe(false)
     expect(schemas.adminListsUpdateRequestSchema.safeParse({ listStatus: 'deleted' }).success).toBe(
-      true,
+      false,
     )
   })
 
-  it('drops the archived list status and the purchased item status', () => {
-    expect(
-      schemas.adminListsUpdateRequestSchema.safeParse({ listStatus: 'archived' }).success,
-    ).toBe(false)
-    expect(LIST_STATUS_VALUES).toEqual(['active', 'deleted'])
+  it('drops the purchased item status', () => {
     expect(ITEM_STATUS_VALUES).toEqual(['available', 'reserved'])
   })
 

@@ -6,13 +6,7 @@ export const MAX_LIST_TITLE_LENGTH = 200
 export const MIN_LIST_EVENT_DATE = '2000-01-01'
 export const MAX_LIST_EVENT_DATE = '2100-12-31'
 
-export const LIST_SORT_FIELDS = [
-  'createdAt',
-  'updatedAt',
-  'title',
-  'listStatus',
-  'eventDate',
-] as const
+export const LIST_SORT_FIELDS = ['createdAt', 'updatedAt', 'title', 'eventDate'] as const
 
 export const listTitleSchema = z.string().trim().min(1).max(MAX_LIST_TITLE_LENGTH)
 
