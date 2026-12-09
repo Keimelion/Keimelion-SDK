@@ -1,8 +1,9 @@
 import { z } from 'zod'
+import { emailSchema } from '../_shared/email.js'
 import { collaboratorDetailSchema } from '../_shared/list-member.js'
 
 export const collaboratorsCreateInviteRequestSchema = z.strictObject({
-  email: z.email().toLowerCase(),
+  email: emailSchema,
 })
 
 export type CollaboratorsCreateInviteRequestInput = z.input<
