@@ -20,6 +20,8 @@ import { createAdminCollaboratorInvitesClient } from './collaborator-invites/adm
 import type { AdminCollaboratorInvitesClient } from './collaborator-invites/admin-collaborator-invites.client.js'
 import { createAdminReportsClient } from './reports/admin-reports.client.js'
 import type { AdminReportsClient } from './reports/admin-reports.client.js'
+import { createAdminStatsClient } from './stats/admin-stats.client.js'
+import type { AdminStatsClient } from './stats/admin-stats.client.js'
 import type { HttpClient } from '../_core/http-client.js'
 
 export interface AdminClient {
@@ -34,6 +36,7 @@ export interface AdminClient {
   reservations: AdminReservationsClient
   collaboratorInvites: AdminCollaboratorInvitesClient
   reports: AdminReportsClient
+  stats: AdminStatsClient
 }
 
 export function createAdminClient(http: HttpClient): AdminClient {
@@ -49,5 +52,6 @@ export function createAdminClient(http: HttpClient): AdminClient {
     reservations: createAdminReservationsClient(http),
     collaboratorInvites: createAdminCollaboratorInvitesClient(http),
     reports: createAdminReportsClient(http),
+    stats: createAdminStatsClient(http),
   }
 }
