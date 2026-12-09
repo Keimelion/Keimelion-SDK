@@ -525,7 +525,6 @@ export const ADMIN_CASES: EndpointCase[] = [
       ...buildCollaboratorDetailWire(),
       list: { id: ID, title: 'Birthday', slug: 'birthday-abc' },
       invitedBy: buildListMemberWire(),
-      isExpired: false,
     }),
     schema: adminCollaboratorInvitesListResponseSchema,
     query: { inviteStatus: 'pending' },
