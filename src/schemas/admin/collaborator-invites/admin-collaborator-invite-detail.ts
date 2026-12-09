@@ -10,7 +10,6 @@ export const adminCollaboratorInviteDetailSchema = collaboratorDetailSchema.exte
     slug: z.string(),
   }),
   invitedBy: listMemberSummarySchema.nullable(),
-  isExpired: z.boolean(),
 })
 
 export type AdminCollaboratorInviteDetailInput = z.input<typeof adminCollaboratorInviteDetailSchema>
