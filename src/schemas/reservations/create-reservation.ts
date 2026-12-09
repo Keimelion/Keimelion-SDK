@@ -1,9 +1,10 @@
 import { z } from 'zod'
 import { ITEM_STATUS_VALUES } from '../../enums/item-status.js'
+import { EMAIL_MAX_LENGTH } from '../_shared/email.js'
 import { isoDateTimeSchema } from '../_shared/timestamp.js'
 
 export const RESERVER_NAME_MAX_LENGTH = 100
-export const RESERVER_EMAIL_MAX_LENGTH = 254
+export const RESERVER_EMAIL_MAX_LENGTH = EMAIL_MAX_LENGTH
 
 const RESERVER_EMAIL_REQUIRES_NAME_MESSAGE = 'reserverEmail requires reserverName'
 

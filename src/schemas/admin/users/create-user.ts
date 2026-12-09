@@ -1,10 +1,11 @@
 import { z } from 'zod'
+import { emailSchema } from '../../_shared/email.js'
 import { STAFF_ROLE_VALUES } from '../../../enums/user-role.js'
 import { usernameSchema } from '../../_shared/username.js'
 import { adminUserDetailSchema } from './admin-user-detail.js'
 
 export const adminUsersCreateRequestSchema = z.strictObject({
-  email: z.email().toLowerCase(),
+  email: emailSchema,
   username: usernameSchema.nullish().transform((value) => value ?? null),
   role: z.enum(STAFF_ROLE_VALUES),
 })
