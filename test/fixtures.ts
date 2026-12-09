@@ -1,4 +1,5 @@
 import type { ImageDetailInput } from '../src/schemas/_shared/image-detail.js'
+import type { AdminDailyStatsInput } from '../src/schemas/admin/stats/admin-daily-stats.js'
 import type { CategorySummaryInput } from '../src/schemas/_shared/category-summary.js'
 import type { FeedbackDetailInput } from '../src/schemas/_shared/feedback-detail.js'
 import type {
@@ -242,5 +243,17 @@ export function buildReportDetailWire(): ReportDetailInput {
     description: null,
     status: 'pending',
     ...TIMESTAMPS,
+  }
+}
+
+export function buildAdminDailyStatsWire(): AdminDailyStatsInput {
+  return {
+    date: '2026-11-04',
+    newUsers: 12,
+    itemsCreated: 30,
+    reservationsCreated: 7,
+    listsCreated: 5,
+    listItemsAdded: 41,
+    computedAt: CREATED_AT_ISO,
   }
 }

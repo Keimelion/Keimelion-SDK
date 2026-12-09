@@ -44,6 +44,7 @@ import {
 } from '../../../src/schemas/admin/shops/admin-shop-detail.js'
 import { adminShopsCreateResponseSchema } from '../../../src/schemas/admin/shops/create-shop.js'
 import { adminShopsUpdateResponseSchema } from '../../../src/schemas/admin/shops/update-shop.js'
+import { adminStatsGetResponseSchema } from '../../../src/schemas/admin/stats/admin-daily-stats.js'
 import {
   adminTagsGetResponseSchema,
   adminTagsListResponseSchema,
@@ -60,6 +61,7 @@ import { adminUsersUpdateResponseSchema } from '../../../src/schemas/admin/users
 import { messageResponseSchema } from '../../../src/schemas/_shared/message-response.js'
 import { noContentResponseSchema } from '../../../src/schemas/_shared/no-content.js'
 import {
+  buildAdminDailyStatsWire,
   buildCollaboratorDetailWire,
   buildFeedbackDetailWire,
   buildItemSourceDetailWire,
@@ -568,5 +570,12 @@ export const ADMIN_CASES: EndpointCase[] = [
     wire: { report: buildAdminReportWire() },
     schema: adminReportsUpdateResponseSchema,
     body: { status: 'upheld', adminNote: null },
+  },
+  {
+    id: 'GET /v1/admin/stats',
+    call: (client) => client.admin.stats.get({ days: 7 }),
+    wire: { items: [buildAdminDailyStatsWire()] },
+    schema: adminStatsGetResponseSchema,
+    query: { days: '7' },
   },
 ]

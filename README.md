@@ -17,7 +17,7 @@ Every API endpoint is reachable from the same client: user-facing domains on `cl
 (`lists`, `collaborators`, `listItems`, `items`, `categories`, `occasionTypes`, `tags`, `users`,
 `reservations`, `feedback`, `public`, `health`, `auth`, `reports`) and admin resources on
 `client.admin.<resource>` (`users`, `lists`, `items`, `categories`, `shops`, `tags`,
-`occasionTypes`, `feedback`, `reservations`, `collaboratorInvites`, `reports`).
+`occasionTypes`, `feedback`, `reservations`, `collaboratorInvites`, `reports`, `stats`).
 
 Runs in browsers, Node.js ≥ 20 and MV3 service workers: the sources never import Node-only
 modules, an ORM, an HTTP framework or a DB driver (enforced by ESLint in CI).
@@ -149,6 +149,13 @@ Sort fields and filter operators are exported per resource (`ADMIN_REPORTS_SORT_
 `ADMIN_REPORTS_FILTERS`, `AdminReportsListFilters`…). `GET /v1/lists` and
 `GET /v1/users/me/reservations` only sort (`LIST_SORT_FIELDS`, `RESERVATION_SORT_FIELDS`), and
 `client.admin.reservations.list` filters through plain query params (`userId`, `listId`…).
+
+### Admin daily stats
+
+`client.admin.stats.get({ days })` returns the daily activity counters the API computes once a
+day for the previous UTC day, most recent first, over the last `days` days
+(`ADMIN_STATS_DEFAULT_DAYS` = 30, at most `ADMIN_STATS_MAX_DAYS` = 365). A day the API has not
+computed is absent from `items`, never zero-filled: the consumer decides how to show it.
 
 ### Anonymous reservations
 
