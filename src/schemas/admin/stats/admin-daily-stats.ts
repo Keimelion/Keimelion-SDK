@@ -10,7 +10,6 @@ const dailyCountSchema = z.number().int().nonnegative()
 export const adminDailyStatsSchema = z.object({
   date: isoDateSchema,
   newUsers: dailyCountSchema,
-  activeUsers: dailyCountSchema,
   itemsCreated: dailyCountSchema,
   reservationsCreated: dailyCountSchema,
   listsCreated: dailyCountSchema,

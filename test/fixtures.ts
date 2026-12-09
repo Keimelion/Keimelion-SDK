@@ -250,7 +250,6 @@ export function buildAdminDailyStatsWire(): AdminDailyStatsInput {
   return {
     date: '2026-11-04',
     newUsers: 12,
-    activeUsers: 48,
     itemsCreated: 30,
     reservationsCreated: 7,
     listsCreated: 5,
