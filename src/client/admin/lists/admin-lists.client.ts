@@ -4,7 +4,6 @@ import type { NoContentResponseParsed } from '../../../schemas/_shared/no-conten
 import {
   adminListsGetResponseSchema,
   adminListsListResponseSchema,
-  adminListsRestoreResponseSchema,
 } from '../../../schemas/admin/lists/admin-list-detail.js'
 import type {
   AdminListsGetQueryInput,
@@ -12,7 +11,6 @@ import type {
   AdminListsListFilters,
   AdminListsListQueryInput,
   AdminListsListResponseParsed,
-  AdminListsRestoreResponseParsed,
 } from '../../../schemas/admin/lists/admin-list-detail.js'
 import { adminListsListItemsResponseSchema } from '../../../schemas/admin/lists/list-list-items.js'
 import type {
@@ -34,7 +32,6 @@ export interface AdminListsClient {
   get(id: string, query?: AdminListsGetQueryInput): Promise<AdminListsGetResponseParsed>
   update(id: string, input: AdminListsUpdateRequestInput): Promise<AdminListsUpdateResponseParsed>
   delete(id: string): Promise<NoContentResponseParsed>
-  restore(id: string): Promise<AdminListsRestoreResponseParsed>
   listItems(
     id: string,
     query?: AdminListsListItemsQueryInput,
@@ -72,13 +69,6 @@ export function createAdminListsClient(http: HttpClient): AdminListsClient {
         path: AdminListsPaths.DELETE,
         pathParams: { id },
         responseSchema: noContentResponseSchema,
-      }),
-    restore: (id) =>
-      http.request({
-        method: HttpMethod.POST,
-        path: AdminListsPaths.RESTORE,
-        pathParams: { id },
-        responseSchema: adminListsRestoreResponseSchema,
       }),
     listItems: (id, query = {}) =>
       http.request({
