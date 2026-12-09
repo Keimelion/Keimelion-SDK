@@ -270,10 +270,22 @@ export const USER_FACING_CASES: EndpointCase[] = [
   {
     id: 'GET /v1/items',
     call: (client) =>
-      client.items.list({ limit: 5, query: 'headphones', category: 'audio', tag: 'gaming' }),
-    wire: paginated({ ...buildItemWithSourcesWire(), inMyListIds: [ID] }),
+      client.items.list({
+        limit: 5,
+        query: 'headphones',
+        category: 'audio',
+        tag: 'gaming',
+        sort: 'trending:desc',
+      }),
+    wire: paginated({ ...buildItemWithSourcesWire(), inMyListIds: [ID], trendingScore: 7 }),
     schema: itemsListResponseSchema,
-    query: { limit: '5', query: 'headphones', category: 'audio', tag: 'gaming' },
+    query: {
+      limit: '5',
+      query: 'headphones',
+      category: 'audio',
+      tag: 'gaming',
+      sort: 'trending:desc',
+    },
   },
   {
     id: 'GET /v1/items/tags',
@@ -285,7 +297,7 @@ export const USER_FACING_CASES: EndpointCase[] = [
   {
     id: 'GET /v1/items/:id',
     call: (client) => client.items.get(ID),
-    wire: { item: { ...buildItemWithSourcesWire(), inMyListIds: [] } },
+    wire: { item: { ...buildItemWithSourcesWire(), inMyListIds: [], trendingScore: 0 } },
     schema: itemsGetResponseSchema,
   },
   {

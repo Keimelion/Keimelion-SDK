@@ -2,10 +2,13 @@ import { z } from 'zod'
 import { catalogSlugSchema } from '../_shared/catalog-slug.js'
 import { paginatedResponseSchema, paginationQuerySchema } from '../_shared/pagination.js'
 import { createSlugSchema } from '../_shared/slug.js'
+import { sortQuerySchema } from '../_shared/sort.js'
 import { MAX_TAG_SLUG_LENGTH } from '../_shared/tag-fields.js'
 import { catalogItemDetailSchema } from './catalog-item.js'
 
 export const MAX_ITEM_SEARCH_QUERY_LENGTH = 100
+
+export const ITEM_SORT_FIELDS = ['trending'] as const
 
 const itemSearchQuerySchema = z
   .string()
@@ -36,6 +39,7 @@ export const itemsListQuerySchema = paginationQuerySchema.extend({
   query: itemSearchQuerySchema.optional(),
   category: itemCategoryFilterSchema.optional(),
   tag: itemTagFilterSchema.optional(),
+  sort: sortQuerySchema(ITEM_SORT_FIELDS),
 })
 
 export type ItemsListQueryInput = z.input<typeof itemsListQuerySchema>
