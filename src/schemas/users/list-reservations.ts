@@ -5,7 +5,7 @@ import { itemSourceDetailSchema } from '../_shared/item-detail.js'
 import { paginatedResponseSchema, paginationQuerySchema } from '../_shared/pagination.js'
 import { RESERVATION_SORT_FIELDS } from '../_shared/reservation-detail.js'
 import { sortQuerySchema } from '../_shared/sort.js'
-import { isoDateTimeSchema } from '../_shared/timestamp.js'
+import { isoDateSchema, isoDateTimeSchema } from '../_shared/timestamp.js'
 
 export const usersListReservationsQuerySchema = paginationQuerySchema.extend({
   sort: sortQuerySchema(RESERVATION_SORT_FIELDS),
@@ -34,6 +34,7 @@ export const userReservationSummarySchema = z.object({
     slug: z.string(),
     title: z.string(),
     occasionTypeId: z.guid().nullable(),
+    eventDate: isoDateSchema.nullable(),
     ownerDisplayName: z.string().nullable(),
   }),
 })

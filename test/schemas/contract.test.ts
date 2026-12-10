@@ -1190,6 +1190,62 @@ describe('reservation requests', () => {
   })
 })
 
+describe('user reservation summary contract', () => {
+  function buildUserReservationSummaryWire(
+    listOverrides: Record<string, unknown> = {},
+  ): Record<string, unknown> {
+    return {
+      reservation: { id: ID, quantityBooked: 1, createdAt: CREATED_AT_ISO },
+      listItem: {
+        id: ID,
+        name: 'Headphones',
+        quantityDesired: 1,
+        imageId: null,
+        image: null,
+        sources: [],
+        categories: [],
+      },
+      list: {
+        id: ID,
+        slug: 'birthday-abc',
+        title: 'Birthday',
+        occasionTypeId: null,
+        eventDate: '2026-12-25',
+        ownerDisplayName: 'jane',
+        ...listOverrides,
+      },
+    }
+  }
+
+  it('returns the list eventDate as a plain date string', () => {
+    const parsed = schemas.userReservationSummarySchema.parse(buildUserReservationSummaryWire())
+
+    expect(parsed.list.eventDate).toBe('2026-12-25')
+    expectTypeOf<schemas.UserReservationSummaryParsed['list']['eventDate']>().toEqualTypeOf<
+      string | null
+    >()
+  })
+
+  it('accepts a null eventDate when the list has no date', () => {
+    expect(
+      schemas.userReservationSummarySchema.parse(
+        buildUserReservationSummaryWire({ eventDate: null }),
+      ).list.eventDate,
+    ).toBeNull()
+  })
+
+  it.each([undefined, '2026-12-25T10:00:00.000Z', '25/12/2026', 'abc'])(
+    'rejects the list eventDate %j',
+    (eventDate) => {
+      expect(
+        schemas.userReservationSummarySchema.safeParse(
+          buildUserReservationSummaryWire({ eventDate }),
+        ).success,
+      ).toBe(false)
+    },
+  )
+})
+
 describe('user requests', () => {
   it('rejects a new password equal to the current one', () => {
     const result = schemas.usersChangePasswordRequestSchema.safeParse({
