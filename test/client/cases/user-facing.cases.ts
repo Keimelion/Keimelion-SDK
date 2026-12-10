@@ -392,6 +392,7 @@ export const USER_FACING_CASES: EndpointCase[] = [
             slug: 'birthday-abc',
             title: 'Birthday',
             occasionTypeId: ID,
+            eventDate: '2026-12-25',
             ownerDisplayName: 'jane',
           },
         },
