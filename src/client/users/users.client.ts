@@ -1,6 +1,8 @@
 import { HttpMethod } from '../../enums/http.js'
 import { messageResponseSchema } from '../../schemas/_shared/message-response.js'
 import type { MessageResponseParsed } from '../../schemas/_shared/message-response.js'
+import { noContentResponseSchema } from '../../schemas/_shared/no-content.js'
+import type { NoContentResponseParsed } from '../../schemas/_shared/no-content.js'
 import type { UsersChangePasswordRequestInput } from '../../schemas/users/change-password.js'
 import { usersGetProfileResponseSchema } from '../../schemas/users/get-profile.js'
 import type { UsersGetProfileResponseParsed } from '../../schemas/users/get-profile.js'
@@ -9,6 +11,11 @@ import type {
   UsersListReservationsQueryInput,
   UsersListReservationsResponseParsed,
 } from '../../schemas/users/list-reservations.js'
+import { usersListViewedListsResponseSchema } from '../../schemas/users/list-viewed-lists.js'
+import type {
+  UsersListViewedListsQueryInput,
+  UsersListViewedListsResponseParsed,
+} from '../../schemas/users/list-viewed-lists.js'
 import { usersUpdateProfileResponseSchema } from '../../schemas/users/update-profile.js'
 import type {
   UsersUpdateProfileRequestInput,
@@ -30,6 +37,11 @@ export interface UsersClient {
   listReservations(
     query?: UsersListReservationsQueryInput,
   ): Promise<UsersListReservationsResponseParsed>
+  listViewedLists(
+    query?: UsersListViewedListsQueryInput,
+  ): Promise<UsersListViewedListsResponseParsed>
+  recordViewedList(slug: string): Promise<NoContentResponseParsed>
+  removeViewedList(slug: string): Promise<NoContentResponseParsed>
 }
 
 export function createUsersClient(http: HttpClient): UsersClient {
@@ -72,6 +84,27 @@ export function createUsersClient(http: HttpClient): UsersClient {
         path: UsersPaths.RESERVATIONS,
         query,
         responseSchema: usersListReservationsResponseSchema,
+      }),
+    listViewedLists: (query = {}) =>
+      http.request({
+        method: HttpMethod.GET,
+        path: UsersPaths.VIEWED_LISTS,
+        query,
+        responseSchema: usersListViewedListsResponseSchema,
+      }),
+    recordViewedList: (slug) =>
+      http.request({
+        method: HttpMethod.PUT,
+        path: UsersPaths.VIEWED_LIST,
+        pathParams: { slug },
+        responseSchema: noContentResponseSchema,
+      }),
+    removeViewedList: (slug) =>
+      http.request({
+        method: HttpMethod.DELETE,
+        path: UsersPaths.VIEWED_LIST,
+        pathParams: { slug },
+        responseSchema: noContentResponseSchema,
       }),
   }
 }
