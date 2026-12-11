@@ -29,6 +29,7 @@ import { reservationsGetResponseSchema } from '../../../src/schemas/reservations
 import { tagsListResponseSchema } from '../../../src/schemas/tags/list-tags.js'
 import { usersGetProfileResponseSchema } from '../../../src/schemas/users/get-profile.js'
 import { usersListReservationsResponseSchema } from '../../../src/schemas/users/list-reservations.js'
+import { usersListViewedListsResponseSchema } from '../../../src/schemas/users/list-viewed-lists.js'
 import { usersUpdateProfileResponseSchema } from '../../../src/schemas/users/update-profile.js'
 import { messageResponseSchema } from '../../../src/schemas/_shared/message-response.js'
 import { noContentResponseSchema } from '../../../src/schemas/_shared/no-content.js'
@@ -451,6 +452,29 @@ export const USER_FACING_CASES: EndpointCase[] = [
     schema: reportsCreateResponseSchema,
     status: 201,
     body: { targetType: 'list', targetId: ID, reason: 'spam' },
+  },
+  {
+    id: 'GET /v1/users/me/viewed-lists',
+    call: (client) => client.users.listViewedLists({ page: 2, limit: 10 }),
+    wire: paginated(publicList),
+    schema: usersListViewedListsResponseSchema,
+    query: { page: '2', limit: '10' },
+  },
+  {
+    id: 'PUT /v1/users/me/viewed-lists/:slug',
+    call: (client) => client.users.recordViewedList('birthday-abc'),
+    wire: undefined,
+    schema: noContentResponseSchema,
+    status: 204,
+    pathOverrides: { slug: 'birthday-abc' },
+  },
+  {
+    id: 'DELETE /v1/users/me/viewed-lists/:slug',
+    call: (client) => client.users.removeViewedList('birthday-abc'),
+    wire: undefined,
+    schema: noContentResponseSchema,
+    status: 204,
+    pathOverrides: { slug: 'birthday-abc' },
   },
   {
     id: 'GET /v1/public/lists/:slug',
