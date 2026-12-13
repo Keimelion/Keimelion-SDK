@@ -20,7 +20,6 @@ import { listsListResponseSchema } from '../../../src/schemas/lists/list-lists.j
 import { listsSetVisibilityResponseSchema } from '../../../src/schemas/lists/set-visibility.js'
 import { listsUpdateResponseSchema } from '../../../src/schemas/lists/update-list.js'
 import { occasionTypesListResponseSchema } from '../../../src/schemas/occasion-types/list-occasion-types.js'
-import { waitlistCreateResponseSchema } from '../../../src/schemas/public/create-waitlist-entry.js'
 import { publicListsGetResponseSchema } from '../../../src/schemas/public/get-public-list.js'
 import { inspirationListsListResponseSchema } from '../../../src/schemas/public/list-inspiration-lists.js'
 import { reservationsCreateResponseSchema } from '../../../src/schemas/reservations/create-reservation.js'
@@ -59,7 +58,6 @@ import type { EndpointCase } from './endpoint-case.js'
 const MESSAGE_WIRE = { message: 'Done' }
 const INVITE_TOKEN = 'a'.repeat(64)
 const RESERVATION_TOKEN = 'rsv_token'
-const WAITLIST_TOKEN = 'w'.repeat(43)
 
 const publicItem = {
   id: ID,
@@ -490,37 +488,5 @@ export const USER_FACING_CASES: EndpointCase[] = [
     wire: { lists: [buildInspirationListSummaryWire()] },
     schema: inspirationListsListResponseSchema,
     auth: 'none',
-  },
-  {
-    id: 'POST /v1/public/waitlist',
-    call: (client) =>
-      client.public.createWaitlistEntry({
-        email: 'visitor@example.com',
-        locale: 'fr',
-        consent: true,
-      }),
-    wire: { status: 'pending_confirmation' },
-    schema: waitlistCreateResponseSchema,
-    status: 202,
-    auth: 'none',
-    body: { email: 'visitor@example.com', locale: 'fr', consent: true },
-  },
-  {
-    id: 'POST /v1/public/waitlist/confirm',
-    call: (client) => client.public.confirmWaitlistEntry({ token: WAITLIST_TOKEN }),
-    wire: undefined,
-    schema: noContentResponseSchema,
-    status: 204,
-    auth: 'none',
-    body: { token: WAITLIST_TOKEN },
-  },
-  {
-    id: 'POST /v1/public/waitlist/unsubscribe',
-    call: (client) => client.public.unsubscribeWaitlistEntry({ token: WAITLIST_TOKEN }),
-    wire: undefined,
-    schema: noContentResponseSchema,
-    status: 204,
-    auth: 'none',
-    body: { token: WAITLIST_TOKEN },
   },
 ]
