@@ -99,7 +99,10 @@ const client = createClient({
   handler's error as `cause`.
 - It only applies to requests authenticated through `getToken`: public routes and explicit
   tokens (`rsv_…`) never trigger it, so `client.auth.refresh` cannot recurse.
-- `client.auth.register` signs the account in right away (`accessToken` + `refreshToken`). An
+- `client.auth.register` signs the account in right away (`accessToken` + `refreshToken`). It
+  throws a 409 `CONFLICT` when the email already has an account and a 409 `USERNAME_TAKEN` when
+  another account uses the username; `client.users.updateProfile` throws the same
+  `USERNAME_TAKEN`. An
   unverified account can log in and refresh until `user.emailVerificationDeadlineAt` (account
   creation + the API grace period, `null` once verified); from that instant `client.auth.login`
   and `client.auth.refresh` throw a 403 `EMAIL_NOT_VERIFIED` (the refresh token is kept and

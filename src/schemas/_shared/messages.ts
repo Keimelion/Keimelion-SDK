@@ -68,6 +68,8 @@ export const RESERVATION_INCONSISTENT_INTENT_MESSAGE =
 export const INSPIRATION_LIST_NOT_RESERVABLE_MESSAGE =
   'Items of an inspiration list are examples and cannot be reserved'
 
+export const USERNAME_TAKEN_MESSAGE = 'This username is already taken'
+
 export const REPORT_TARGET_NOT_FOUND_MESSAGE = 'The reported user, list or item does not exist'
 
 export const REPORT_NOT_FOUND_MESSAGE = 'Report not found'
