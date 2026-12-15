@@ -101,7 +101,7 @@ export const USER_FACING_CASES: EndpointCase[] = [
   {
     id: 'GET /v1/lists',
     call: (client) => client.lists.list({ page: 2, sort: 'title:asc' }),
-    wire: paginated(buildListDetailWire()),
+    wire: paginated({ ...buildListDetailWire(), itemCount: 18 }),
     schema: listsListResponseSchema,
     query: { page: '2', sort: 'title:asc' },
   },

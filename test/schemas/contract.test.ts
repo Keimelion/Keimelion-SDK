@@ -387,6 +387,15 @@ describe('list requests', () => {
     ).toBe(false)
   })
 
+  it('gives each list of GET /lists its item count', () => {
+    const entry = { ...buildListDetailWire(), itemCount: 18 }
+
+    expect(schemas.listsListEntrySchema.parse(entry).itemCount).toBe(18)
+    expect(schemas.listsListEntrySchema.safeParse(buildListDetailWire()).success).toBe(false)
+    expect(schemas.listsListEntrySchema.safeParse({ ...entry, itemCount: -1 }).success).toBe(false)
+    expect(schemas.listsListEntrySchema.safeParse({ ...entry, itemCount: 1.5 }).success).toBe(false)
+  })
+
   it('rejects more tags than allowed', () => {
     const tags = Array.from(
       { length: schemas.MAX_TAGS_PER_RESOURCE + 1 },
