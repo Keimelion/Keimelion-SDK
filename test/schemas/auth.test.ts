@@ -7,6 +7,11 @@ import {
   type LoginResponseInput,
   type LoginResponseParsed,
 } from '../../src/schemas/auth/login.js'
+import {
+  EXTENSION_CODE_HEX_LENGTH,
+  extensionCodeCreateResponseSchema,
+  extensionCodeExchangeRequestSchema,
+} from '../../src/schemas/auth/extension-code.js'
 import { logoutRequestSchema } from '../../src/schemas/auth/logout.js'
 import { refreshRequestSchema } from '../../src/schemas/auth/refresh.js'
 import {
@@ -177,6 +182,30 @@ describe('registerResponseSchema', () => {
 
     expect(registerResponseSchema.parse(wire).accessToken).toBe('access')
     expect(withoutAccessToken.success).toBe(false)
+  })
+})
+
+describe('extension code schemas', () => {
+  const CODE = 'c0ffee'.padEnd(EXTENSION_CODE_HEX_LENGTH, '0')
+
+  it('exchanges a hex code of the expected length, nothing else', () => {
+    expect(extensionCodeExchangeRequestSchema.parse({ code: CODE })).toEqual({ code: CODE })
+  })
+
+  it.each([
+    { code: CODE.slice(1) },
+    { code: CODE.toUpperCase() },
+    { code: 'z'.repeat(EXTENSION_CODE_HEX_LENGTH) },
+    { code: CODE, refreshToken: 'r1' },
+    {},
+  ])('refuses %o', (body) => {
+    expect(extensionCodeExchangeRequestSchema.safeParse(body).success).toBe(false)
+  })
+
+  it('decodes the expiry of a created code', () => {
+    expect(
+      extensionCodeCreateResponseSchema.parse({ code: CODE, expiresAt: UPDATED_AT_ISO }),
+    ).toEqual({ code: CODE, expiresAt: new Date(UPDATED_AT_ISO) })
   })
 })
 
