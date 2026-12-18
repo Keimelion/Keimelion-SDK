@@ -113,6 +113,12 @@ const client = createClient({
   answering until it expires, with `alreadyVerified: true`; an expired, unknown or replaced link
   throws a 400 `BAD_REQUEST`. Compare `userId` with the stored user before resuming a stored
   session: the link may belong to another account than the one signed in on the device.
+- `client.auth.createExtensionCode()` (signed in) answers a single-use `code` valid
+  `EXTENSION_CODE_TTL_SECONDS`, and `client.auth.exchangeExtensionCode({ code })` (public) trades
+  it for a new session, shaped as a login. This is how the web app signs the browser extension in
+  without handing over its own refresh token: the API rotates a refresh token on every use, so two
+  holders of one token sign each other out. A used, expired or unknown code throws a 400
+  `INVALID_EXTENSION_CODE`.
 
 ### File uploads and downloads
 

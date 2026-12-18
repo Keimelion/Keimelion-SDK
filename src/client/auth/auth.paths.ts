@@ -5,6 +5,8 @@ export const AuthPaths = {
   LOGIN: '/v1/auth/login',
   REFRESH: '/v1/auth/refresh',
   LOGOUT: '/v1/auth/logout',
+  CREATE_EXTENSION_CODE: '/v1/auth/extension-codes',
+  EXCHANGE_EXTENSION_CODE: '/v1/auth/extension-codes/exchange',
   FORGOT_PASSWORD: '/v1/auth/forgot-password',
   RESET_PASSWORD: '/v1/auth/reset-password',
 } as const

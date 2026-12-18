@@ -143,4 +143,35 @@ describe('client.auth', () => {
     expect(result.accessToken).toBe('a1')
     expect(result.refreshToken).toBe('r1')
   })
+
+  it('createExtensionCode posts with the access token and decodes the expiry', async () => {
+    const code = 'a'.repeat(64)
+    const { fetch, calls } = mockFetchResponse(
+      jsonResponse({ code, expiresAt: CREATED_AT_ISO }, 201),
+    )
+    const client = createClient({ baseUrl: BASE_URL, getToken: () => 'web-access', fetch })
+
+    const result = await client.auth.createExtensionCode()
+
+    expect(calls[0]?.url).toBe(`${BASE_URL}${AuthPaths.CREATE_EXTENSION_CODE}`)
+    expect(calls[0]?.init.method).toBe('POST')
+    expect(recordedHeaders(calls[0]).Authorization).toBe('Bearer web-access')
+    expect(result).toEqual({ code, expiresAt: new Date(CREATED_AT_ISO) })
+  })
+
+  it('exchangeExtensionCode posts the code without any token and returns a new session', async () => {
+    const code = 'b'.repeat(64)
+    const { fetch, calls } = mockFetchResponse(
+      jsonResponse({ accessToken: 'a1', refreshToken: 'r1', user: buildUserDetailWire() }),
+    )
+    const client = createClient({ baseUrl: BASE_URL, getToken: () => 'stale', fetch })
+
+    const session = await client.auth.exchangeExtensionCode({ code })
+
+    expect(calls[0]?.url).toBe(`${BASE_URL}${AuthPaths.EXCHANGE_EXTENSION_CODE}`)
+    expect(JSON.parse(calls[0]?.init.body as string)).toEqual({ code })
+    expect(recordedHeaders(calls[0])).not.toHaveProperty('Authorization')
+    expect(session.refreshToken).toBe('r1')
+    expect(session.user.createdAt).toEqual(new Date(CREATED_AT_ISO))
+  })
 })
