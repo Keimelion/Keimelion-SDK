@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { passwordSchema } from '../_shared/password.js'
 import { usernameSchema } from '../_shared/username.js'
 import { supportedCurrencyEnum } from '../_shared/currency.js'
-import { userDetailSchema } from '../users/user-detail.js'
+import { userDetailSchema } from '../_shared/user-detail.js'
 import { emailSchema } from '../_shared/email.js'
 
 const optionalUsernameSchema = usernameSchema
@@ -21,9 +21,12 @@ export const registerRequestSchema = z.object({
 export type RegisterRequestInput = z.input<typeof registerRequestSchema>
 export type RegisterRequestParsed = z.output<typeof registerRequestSchema>
 
+// The account is signed in right away, its email still unverified: see
+// userDetailSchema.emailVerificationDeadlineAt for the grace period.
 export const registerResponseSchema = z.object({
-  user: userDetailSchema,
+  accessToken: z.string(),
   refreshToken: z.string(),
+  user: userDetailSchema,
 })
 
 export type RegisterResponseInput = z.input<typeof registerResponseSchema>

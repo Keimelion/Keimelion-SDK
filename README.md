@@ -13,7 +13,11 @@ installs it from npm.
 | `@keimelion/sdk/enums`   | `ErrorCode`, `HttpStatus`, `HttpMethod`, `HttpHeader` and every domain enum (`UserRoles`, `ItemStatuses`, `SupportedCurrencies`…)                                                 |
 | `@keimelion/sdk/client`  | `createClient`, `ApiError`, `HttpClient`                                                                                                                                          |
 
-Admin endpoints will live under `client.admin.*` in the same client (no separate subpath).
+Every API endpoint is reachable from the same client: user-facing domains on `client.<domain>`
+(`lists`, `collaborators`, `listItems`, `items`, `categories`, `occasionTypes`, `tags`, `users`,
+`reservations`, `feedback`, `public`, `health`, `auth`, `reports`) and admin resources on
+`client.admin.<resource>` (`users`, `lists`, `items`, `categories`, `shops`, `tags`,
+`occasionTypes`, `feedback`, `reservations`, `collaboratorInvites`, `reports`, `stats`).
 
 Runs in browsers, Node.js ≥ 20 and MV3 service workers: the sources never import Node-only
 modules, an ORM, an HTTP framework or a DB driver (enforced by ESLint in CI).
@@ -69,8 +73,103 @@ try {
   consumer has to handle.
 - `message` is an English developer message, never meant for end users: UIs translate from
   `code` (and `issues[].code` for a 422).
-- There is no automatic refresh / 401 interceptor in 0.x yet: call `client.auth.refresh()`
-  yourself when an access token expires.
+
+### Automatic session refresh
+
+Pass `onUnauthorized` to renew the session when a request gets a 401:
+
+```ts
+const client = createClient({
+  baseUrl,
+  getToken: () => storage.accessToken,
+  onUnauthorized: async () => {
+    if (!storage.refreshToken) return false
+    const tokens = await client.auth.refresh({ refreshToken: storage.refreshToken })
+    storage.save(tokens)
+    return true // replay the failed requests with the new getToken() value
+  },
+})
+```
+
+- Concurrent 401s share one call, and each failed request is replayed exactly once. A 401 that
+  arrives after the refresh finished is simply replayed, without refreshing again.
+- Resolve `false` to give up: the caller gets the original 401. If the handler rejects with an
+  `ApiError` (for example the 403 `EMAIL_NOT_VERIFIED` thrown by `client.auth.refresh`), the
+  caller gets that error unchanged; any other rejection surfaces as the original 401 with the
+  handler's error as `cause`.
+- It only applies to requests authenticated through `getToken`: public routes and explicit
+  tokens (`rsv_…`) never trigger it, so `client.auth.refresh` cannot recurse.
+- `client.auth.register` signs the account in right away (`accessToken` + `refreshToken`). It
+  throws a 409 `CONFLICT` when the email already has an account and a 409 `USERNAME_TAKEN` when
+  another account uses the username; `client.users.updateProfile` throws the same
+  `USERNAME_TAKEN`. An
+  unverified account can log in and refresh until `user.emailVerificationDeadlineAt` (account
+  creation + the API grace period, `null` once verified); from that instant `client.auth.login`
+  and `client.auth.refresh` throw a 403 `EMAIL_NOT_VERIFIED` (the refresh token is kept and
+  works once the email is verified). `client.auth.resendVerification` sends a new verification
+  link and always answers the same generic message; a resend within
+  `RESEND_VERIFICATION_COOLDOWN_SECONDS` of the previous link sends nothing.
+- `client.auth.verifyEmail` answers `{ message, userId, alreadyVerified }`. A used link keeps
+  answering until it expires, with `alreadyVerified: true`; an expired, unknown or replaced link
+  throws a 400 `BAD_REQUEST`. Compare `userId` with the stored user before resuming a stored
+  session: the link may belong to another account than the one signed in on the device.
+- `client.auth.createExtensionCode()` (signed in) answers a single-use `code` valid
+  `EXTENSION_CODE_TTL_SECONDS`, and `client.auth.exchangeExtensionCode({ code })` (public) trades
+  it for a new session, shaped as a login. This is how the web app signs the browser extension in
+  without handing over its own refresh token: the API rotates a refresh token on every use, so two
+  holders of one token sign each other out. A used, expired or unknown code throws a 400
+  `INVALID_EXTENSION_CODE`.
+
+### File uploads and downloads
+
+`client.auth.register`, `client.lists.addItem`, `client.admin.items.create/update` and
+`client.users.updateProfile` take the JSON input or a `FormData`, sent as multipart. The file
+goes in the `image` field, arrays are JSON-encoded strings and booleans are `'true'` /
+`'false'`:
+
+```ts
+const form = new FormData()
+form.set('name', 'Headphones')
+form.set('tags', JSON.stringify(['audio']))
+form.set('image', file)
+await client.lists.addItem(listId, form)
+```
+
+`client.users.exportData({ format: 'csv' })` returns the RGPD export ZIP as a `Blob`, without
+Zod parsing (`format` defaults to `'json'`, also returned as a `Blob`). The client timeout
+covers the whole download: raise `timeoutMs` if exports can take longer than 30 s.
+
+### Admin list filters
+
+Admin list methods accept the API's bracket filters, typed per resource from the declared
+operators. Keys of `in` and `between` end with `[]` so a single value still reaches the API as
+an array:
+
+```ts
+await client.admin.users.list({
+  sort: 'createdAt:desc',
+  'email[ilike]': 'jane',
+  'role[in][]': ['admin'],
+  'deletedAt[isNull]': 'true',
+})
+```
+
+Sort fields and filter operators are exported per resource (`ADMIN_REPORTS_SORT_FIELDS`,
+`ADMIN_REPORTS_FILTERS`, `AdminReportsListFilters`…). `GET /v1/lists` and
+`GET /v1/users/me/reservations` only sort (`LIST_SORT_FIELDS`, `RESERVATION_SORT_FIELDS`), and
+`client.admin.reservations.list` filters through plain query params (`userId`, `listId`…).
+
+### Admin daily stats
+
+`client.admin.stats.get({ days })` returns the daily activity counters the API computes once a
+day for the previous UTC day, most recent first, over the last `days` days
+(`ADMIN_STATS_DEFAULT_DAYS` = 30, at most `ADMIN_STATS_MAX_DAYS` = 365). A day the API has not
+computed is absent from `items`, never zero-filled: the consumer decides how to show it.
+
+### Anonymous reservations
+
+`client.reservations.create()` returns a `token` (`rsv_…`) for an anonymous reservation; pass it
+back with `client.reservations.get(id, { reservationToken })` and `delete(id, { reservationToken })`.
 
 ### Picking only the domains you need
 
@@ -104,9 +203,12 @@ http.request({
   query: { page: 2, 'title[ilike]': 'xmas', tag: ['a', 'b'] }, // nullish values are skipped
   auth: RequestAuthMode.NONE, // public route; or { token: 'rsv_…' } to bypass getToken
   signal, // AbortSignal, forwarded to fetch
-  responseSchema: listDetailResponseSchema, // noContentResponseSchema for a 204
+  responseSchema: listsGetResponseSchema, // noContentResponseSchema for a 204
 })
 ```
+
+`http.requestBlob({ method, path, … })` is the same without `responseSchema`, for binary
+downloads.
 
 ### Using the schemas
 
@@ -126,13 +228,16 @@ const session = loginResponseSchema.parse(json) // session.user.createdAt is a D
   `loginRequestSchema`, `refreshResponseSchema`… Entity shapes reused across endpoints are
   `<entity>DetailSchema` / `<entity>SummarySchema` (`userDetailSchema`).
 - A schema used by more than one domain lives in `src/schemas/_shared/` (e.g.
-  `imageDetailSchema`, `emailSchema`), never in one domain imported by another.
+  `imageDetailSchema`, `userDetailSchema`, `emailSchema`), never in one domain imported by
+  another.
 - Every schema exports **two types** next to it: `XInput = z.input<typeof xSchema>` (what a
   caller sends / what is on the wire) and `XParsed = z.output<typeof xSchema>` (what the API
   handler receives / what the client returns). CI fails if one is missing.
 - Response schemas are plain `z.object` (unknown keys are **stripped**, not rejected), so
   additive API fields are non-breaking for older clients. Adding an **enum value** is not:
   it requires an SDK release before the API starts sending it.
+- Sort fields are plain `as const` tuples passed to `sortQuerySchema`
+  (`ADMIN_USERS_SORT_FIELDS`, `LIST_SORT_FIELDS`…).
 - Timestamps (`*_at` columns) use a codec: ISO string on the wire ↔ `Date` once parsed.
 - Calendar dates without a time (`*_date` columns, e.g. a future `event_date`) stay
   `YYYY-MM-DD` strings (`z.iso.date()`): turning them into a `Date` shifts the day depending

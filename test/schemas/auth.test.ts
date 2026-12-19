@@ -7,15 +7,28 @@ import {
   type LoginResponseInput,
   type LoginResponseParsed,
 } from '../../src/schemas/auth/login.js'
+import {
+  EXTENSION_CODE_HEX_LENGTH,
+  extensionCodeCreateResponseSchema,
+  extensionCodeExchangeRequestSchema,
+} from '../../src/schemas/auth/extension-code.js'
 import { logoutRequestSchema } from '../../src/schemas/auth/logout.js'
 import { refreshRequestSchema } from '../../src/schemas/auth/refresh.js'
 import {
   registerRequestSchema,
+  registerResponseSchema,
   type RegisterRequestInput,
   type RegisterRequestParsed,
 } from '../../src/schemas/auth/register.js'
+import {
+  RESEND_VERIFICATION_COOLDOWN_SECONDS,
+  resendVerificationRequestSchema,
+} from '../../src/schemas/auth/resend-verification.js'
 import { resetPasswordRequestSchema } from '../../src/schemas/auth/reset-password.js'
-import { verifyEmailRequestSchema } from '../../src/schemas/auth/verify-email.js'
+import {
+  verifyEmailRequestSchema,
+  verifyEmailResponseSchema,
+} from '../../src/schemas/auth/verify-email.js'
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../../src/schemas/_shared/password.js'
 import { buildImageDetailWire, buildUserDetailWire, UPDATED_AT_ISO } from '../fixtures.js'
 
@@ -53,6 +66,23 @@ describe('loginResponseSchema', () => {
     expect(parsed.user.lastActiveAt).toBeNull()
   })
 
+  it('requires firstName and lastName on the user, null when unset', () => {
+    const named = loginResponseSchema.parse({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: { ...buildUserDetailWire(), firstName: 'Jane', lastName: 'Doe' },
+    })
+    const missing = loginResponseSchema.safeParse({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: { ...buildUserDetailWire(), firstName: undefined },
+    })
+
+    expect(named.user).toMatchObject({ firstName: 'Jane', lastName: 'Doe' })
+    expect(missing.success).toBe(false)
+    expectTypeOf<LoginResponseParsed['user']['firstName']>().toEqualTypeOf<string | null>()
+  })
+
   it('decodes a nested avatar image', () => {
     const parsed = loginResponseSchema.parse({
       accessToken: 'access',
@@ -73,6 +103,33 @@ describe('loginResponseSchema', () => {
 
     expect(parsed).not.toHaveProperty('futureTopLevel')
     expect(parsed.user).not.toHaveProperty('futureField')
+  })
+
+  it('decodes the email verification deadline of an unverified account into a Date', () => {
+    const parsed = loginResponseSchema.parse({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: {
+        ...buildUserDetailWire(),
+        emailVerifiedAt: null,
+        emailVerificationDeadlineAt: UPDATED_AT_ISO,
+      },
+    })
+
+    expect(parsed.user.emailVerificationDeadlineAt?.toISOString()).toBe(UPDATED_AT_ISO)
+  })
+
+  it('requires the email verification deadline, null once verified', () => {
+    const result = loginResponseSchema.safeParse({
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: { ...buildUserDetailWire(), emailVerificationDeadlineAt: undefined },
+    })
+
+    expect(result.success).toBe(false)
+    expectTypeOf<
+      LoginResponseParsed['user']['emailVerificationDeadlineAt']
+    >().toEqualTypeOf<Date | null>()
   })
 
   it('rejects a user with an invalid timestamp', () => {
@@ -117,6 +174,41 @@ describe('registerRequestSchema', () => {
   })
 })
 
+describe('registerResponseSchema', () => {
+  it('signs the account in right away with both session tokens', () => {
+    const wire = { accessToken: 'access', refreshToken: 'refresh', user: buildUserDetailWire() }
+
+    const withoutAccessToken = registerResponseSchema.safeParse({ ...wire, accessToken: undefined })
+
+    expect(registerResponseSchema.parse(wire).accessToken).toBe('access')
+    expect(withoutAccessToken.success).toBe(false)
+  })
+})
+
+describe('extension code schemas', () => {
+  const CODE = 'c0ffee'.padEnd(EXTENSION_CODE_HEX_LENGTH, '0')
+
+  it('exchanges a hex code of the expected length, nothing else', () => {
+    expect(extensionCodeExchangeRequestSchema.parse({ code: CODE })).toEqual({ code: CODE })
+  })
+
+  it.each([
+    { code: CODE.slice(1) },
+    { code: CODE.toUpperCase() },
+    { code: 'z'.repeat(EXTENSION_CODE_HEX_LENGTH) },
+    { code: CODE, refreshToken: 'r1' },
+    {},
+  ])('refuses %o', (body) => {
+    expect(extensionCodeExchangeRequestSchema.safeParse(body).success).toBe(false)
+  })
+
+  it('decodes the expiry of a created code', () => {
+    expect(
+      extensionCodeCreateResponseSchema.parse({ code: CODE, expiresAt: UPDATED_AT_ISO }),
+    ).toEqual({ code: CODE, expiresAt: new Date(UPDATED_AT_ISO) })
+  })
+})
+
 describe('auth request schemas', () => {
   it('requires a non-empty refresh token on refresh', () => {
     expect(refreshRequestSchema.safeParse({ refreshToken: '' }).success).toBe(false)
@@ -141,7 +233,51 @@ describe('auth request schemas', () => {
     ).toBe(false)
   })
 
+  it('normalises the email on resend-verification and rejects an invalid one', () => {
+    expect(resendVerificationRequestSchema.parse({ email: ' Jane@Example.COM ' }).email).toBe(
+      'jane@example.com',
+    )
+    expect(resendVerificationRequestSchema.safeParse({ email: 'nope' }).success).toBe(false)
+    expect(resendVerificationRequestSchema.safeParse({}).success).toBe(false)
+  })
+
   it('requires a GUID token on verify-email', () => {
     expect(verifyEmailRequestSchema.safeParse({ token: 'abc' }).success).toBe(false)
+  })
+
+  it('exposes the verification resend cooldown in seconds', () => {
+    expect(RESEND_VERIFICATION_COOLDOWN_SECONDS).toBe(60)
+  })
+})
+
+describe('verifyEmailResponseSchema', () => {
+  const VERIFIED_USER_ID = '00000000-0000-0000-0000-000000000001'
+
+  it('carries the verified account id and whether the link had already been used', () => {
+    const parsed = verifyEmailResponseSchema.parse({
+      message: 'Email verified successfully',
+      userId: VERIFIED_USER_ID,
+      alreadyVerified: true,
+    })
+
+    expect(parsed).toEqual({
+      message: 'Email verified successfully',
+      userId: VERIFIED_USER_ID,
+      alreadyVerified: true,
+    })
+  })
+
+  it('requires a GUID userId and a boolean alreadyVerified', () => {
+    const base = { message: 'ok', userId: VERIFIED_USER_ID, alreadyVerified: false }
+
+    expect(verifyEmailResponseSchema.safeParse(base).success).toBe(true)
+    expect(verifyEmailResponseSchema.safeParse({ ...base, userId: 'abc' }).success).toBe(false)
+    expect(verifyEmailResponseSchema.safeParse({ ...base, userId: undefined }).success).toBe(false)
+    expect(verifyEmailResponseSchema.safeParse({ ...base, alreadyVerified: 'true' }).success).toBe(
+      false,
+    )
+    expect(
+      verifyEmailResponseSchema.safeParse({ ...base, alreadyVerified: undefined }).success,
+    ).toBe(false)
   })
 })
