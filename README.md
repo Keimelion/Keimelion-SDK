@@ -295,8 +295,8 @@ Commit title; a `dev → main` release PR (merge commit) triggers CI → semanti
 (tag, GitHub Release, `CHANGELOG.md`) → **npm-publish** (only when a version was tagged):
 build, `publint`, `attw`, `npm publish --provenance --access public`.
 
-The package is in **0.x**: a breaking change bumps the minor version (`0.1.0 → 0.2.0`), so
-consumers should depend on `^0.x.0`.
+Since 1.0.0 the package follows semver: a breaking change bumps the major version
+(`1.x → 2.0.0`). The Keimelion apps pin an exact version and move to a new one in their own PR.
 
 ## License
 
