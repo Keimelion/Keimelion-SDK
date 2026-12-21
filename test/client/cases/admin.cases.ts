@@ -57,6 +57,7 @@ import {
 import { adminUsersCreateResponseSchema } from '../../../src/schemas/admin/users/create-user.js'
 import { adminUsersResendInvitationResponseSchema } from '../../../src/schemas/admin/users/resend-invitation.js'
 import { adminUsersUpdateResponseSchema } from '../../../src/schemas/admin/users/update-user.js'
+import { adminUsersVerifyEmailResponseSchema } from '../../../src/schemas/admin/users/verify-email.js'
 import { messageResponseSchema } from '../../../src/schemas/_shared/message-response.js'
 import { noContentResponseSchema } from '../../../src/schemas/_shared/no-content.js'
 import {
@@ -222,6 +223,12 @@ export const ADMIN_CASES: EndpointCase[] = [
     call: (client) => client.admin.users.resendInvitation(ID),
     wire: { user: { ...buildAdminUserWire(), activatedAt: null, status: 'invited' } },
     schema: adminUsersResendInvitationResponseSchema,
+  },
+  {
+    id: 'POST /v1/admin/users/:id/verify-email',
+    call: (client) => client.admin.users.verifyEmail(ID),
+    wire: { user: buildAdminUserWire() },
+    schema: adminUsersVerifyEmailResponseSchema,
   },
   {
     id: 'GET /v1/admin/lists',

@@ -23,6 +23,8 @@ import type {
   AdminUsersUpdateRequestInput,
   AdminUsersUpdateResponseParsed,
 } from '../../../schemas/admin/users/update-user.js'
+import { adminUsersVerifyEmailResponseSchema } from '../../../schemas/admin/users/verify-email.js'
+import type { AdminUsersVerifyEmailResponseParsed } from '../../../schemas/admin/users/verify-email.js'
 import type { HttpClient } from '../../_core/http-client.js'
 import { AdminUsersPaths } from './admin-users.paths.js'
 
@@ -35,6 +37,7 @@ export interface AdminUsersClient {
   update(id: string, input: AdminUsersUpdateRequestInput): Promise<AdminUsersUpdateResponseParsed>
   delete(id: string): Promise<MessageResponseParsed>
   resendInvitation(id: string): Promise<AdminUsersResendInvitationResponseParsed>
+  verifyEmail(id: string): Promise<AdminUsersVerifyEmailResponseParsed>
 }
 
 export function createAdminUsersClient(http: HttpClient): AdminUsersClient {
@@ -81,6 +84,13 @@ export function createAdminUsersClient(http: HttpClient): AdminUsersClient {
         path: AdminUsersPaths.RESEND_INVITATION,
         pathParams: { id },
         responseSchema: adminUsersResendInvitationResponseSchema,
+      }),
+    verifyEmail: (id) =>
+      http.request({
+        method: HttpMethod.POST,
+        path: AdminUsersPaths.VERIFY_EMAIL,
+        pathParams: { id },
+        responseSchema: adminUsersVerifyEmailResponseSchema,
       }),
   }
 }

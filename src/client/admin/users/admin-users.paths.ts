@@ -5,4 +5,5 @@ export const AdminUsersPaths = {
   UPDATE: '/v1/admin/users/:id',
   DELETE: '/v1/admin/users/:id',
   RESEND_INVITATION: '/v1/admin/users/:id/resend-invitation',
+  VERIFY_EMAIL: '/v1/admin/users/:id/verify-email',
 } as const
