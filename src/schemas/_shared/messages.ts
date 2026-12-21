@@ -74,8 +74,5 @@ export const REPORT_TARGET_NOT_FOUND_MESSAGE = 'The reported user, list or item 
 
 export const REPORT_NOT_FOUND_MESSAGE = 'Report not found'
 
-export const STAFF_INVITATION_NOT_STAFF_ACCOUNT_MESSAGE =
-  'Only moderator and admin accounts receive a staff invitation'
-
 export const STAFF_INVITATION_NOT_PENDING_MESSAGE =
   'This account has no pending invitation: it is already activated, banned or being deleted'
